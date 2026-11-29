@@ -383,7 +383,8 @@ Regler lassen sich nur mit stufenlosen Quellen stellen (MIDI-Regler, Achsen, ana
 ganzen Bereich des Reglers ab (bei Geräten den Bereich des Geräts). *umgekehrt* dreht die Richtung um, falls das Pedal
 andersherum arbeitet. Schalter und Presets gehen mit allem; ein MIDI-Regler oder eine Achse schaltet, sobald die
 Mitte überschritten wird (praktisch für MIDI-Fußschalter). Joysticks und Gamepads werden erst nach dem ersten
-Tastendruck am Gerät erkannt – vor dem Lernen einmal eine Taste drücken. Beim Tippen in Eingabefeldern wirken
+Tastendruck am Gerät erkannt – vor dem Lernen einmal eine Taste drücken. Beim Lernen einer Achse diese deutlich
+bewegen (mindestens etwa ein Viertel des Wegs); wo sie gerade steht, zählt nicht. Beim Tippen in Eingabefeldern wirken
 Tastenkombinationen nicht; *Alt+Enter* bleibt das Vollbild. Eine Zuordnung gilt für den Effekt in der Kette; fehlt er
 nach einem Presetwechsel, ruht sie, bis er wieder da ist. ✕ entfernt eine Zuordnung. Beim Presetwechsel erscheint
 kurz der Name des Presets.

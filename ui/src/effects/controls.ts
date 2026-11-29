@@ -199,21 +199,24 @@ export const RESERVED_COMBOS = new Set(["Alt+Enter", "Escape", "Tab", "Shift+Tab
 /** Achsen und Tasten eines Gamepads (aus navigator.getGamepads()). */
 export interface PadState { id: string; axes: readonly number[]; buttons: readonly number[] }
 
-/** Lernen am Gamepad: erste Achse, die sich deutlich (> 0,3) vom Ausgangszustand entfernt hat, bzw. erste neu
-    gedrückte Taste. Achsen nur, wenn ein Regler gelernt wird. */
+/** Mindestbewegung einer Achse beim Lernen (Achse -1 … 1, also ein Viertel des Wegs); analoge Tasten 0 … 1. */
+export const LEARN_AXIS_MOVE = 0.5;
+export const LEARN_BUTTON_MOVE = 0.3;
+
+/** Lernen am Gamepad: erste Achse, die sich deutlich (> LEARN_AXIS_MOVE) von ihrer Ruhestellung entfernt hat, bzw.
+    erste neu gedrückte Taste. Achsen nur, wenn ein Regler gelernt wird. Achsen von Gamepads ohne Ruhestellung (eben
+    erst aufgetaucht) zählen noch nicht – sonst gälte eine Achse, die in Ruhe z. B. auf -1 steht, sofort als bewegt;
+    Tasten dagegen schon (ein Gamepad wird oft erst durch den ersten Tastendruck sichtbar). */
 export function learnFromPads(baseline: PadState[], now: PadState[], continuous: boolean): ControlSource | null {
   for (const pad of now) {
     const base = baseline.find((b) => b.id === pad.id);
     if (continuous) {
-      for (let i = 0; i < pad.axes.length; i++) {
-        const from = base?.axes[i] ?? 0;
-        if (Math.abs(pad.axes[i] - from) > 0.3) return { kind: "axis", pad: pad.id, index: i };
-      }
+      if (!base) continue;
+      for (let i = 0; i < pad.axes.length && i < base.axes.length; i++)
+        if (Math.abs(pad.axes[i] - base.axes[i]) > LEARN_AXIS_MOVE) return { kind: "axis", pad: pad.id, index: i };
       // analoge Schultertasten (Abzug) gehen auch als Regler
-      for (let i = 0; i < pad.buttons.length; i++) {
-        const from = base?.buttons[i] ?? 0;
-        if (pad.buttons[i] - from > 0.3 && pad.buttons[i] < 0.95) return { kind: "axis", pad: pad.id, index: 32 + i };
-      }
+      for (let i = 0; i < pad.buttons.length && i < base.buttons.length; i++)
+        if (pad.buttons[i] - base.buttons[i] > LEARN_BUTTON_MOVE && pad.buttons[i] < 0.95) return { kind: "axis", pad: pad.id, index: 32 + i };
     } else {
       for (let i = 0; i < pad.buttons.length; i++)
         if (pad.buttons[i] > 0.5 && (base?.buttons[i] ?? 0) <= 0.5) return { kind: "button", pad: pad.id, index: i };

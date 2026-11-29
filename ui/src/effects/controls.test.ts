@@ -130,6 +130,18 @@ describe("Lernen", () => {
     expect(learnFromPads(base, [{ id: "Pad", axes: [0, 0, -1], buttons: [0.6, 1] }], true)).toEqual({ kind: "axis", pad: "Pad", index: 32 });
   });
 
+  it("Gamepad: Achse erst nach deutlicher Bewegung, nicht wegen ihrer Ruhestellung", () => {
+    const base = [{ id: "Pad", axes: [0, -1], buttons: [0] }];
+    // knapp unter der Schwelle (0,4 von 2): noch nicht
+    expect(learnFromPads(base, [{ id: "Pad", axes: [0.4, -1], buttons: [0] }], true)).toBeNull();
+    expect(learnFromPads(base, [{ id: "Pad", axes: [0.6, -1], buttons: [0] }], true)).toEqual({ kind: "axis", pad: "Pad", index: 0 });
+    // neu aufgetauchter Joystick, dessen Achse in Ruhe auf -1 steht (Pedal, Schubregler): nicht sofort nehmen
+    const now = [{ id: "Pad", axes: [0, -1], buttons: [0] }, { id: "Pedal", axes: [-1, 1], buttons: [0] }];
+    expect(learnFromPads(base, now, true)).toBeNull();
+    // eine Taste an einem neu aufgetauchten Gamepad zählt aber (es wird oft erst durch den Tastendruck sichtbar)
+    expect(learnFromPads(base, [{ id: "Pedal", axes: [-1], buttons: [1] }], false)).toEqual({ kind: "button", pad: "Pedal", index: 0 });
+  });
+
   it("Achsenwerte und Gerätenamen", () => {
     const pad = { id: "x", axes: [-1, 1], buttons: [0.25] };
     expect([padAxis(pad, 0), padAxis(pad, 1), padAxis(pad, 32)]).toEqual([0, 1, 0.25]);

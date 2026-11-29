@@ -14,7 +14,9 @@ import { allDevices, currentChain, loadEffects, setChain, setOn, setParam } from
 
 // ---------- Lernen (gemeinsam mit der Steuerungskarte)
 
-interface Learning { continuous: boolean; baseline: PadState[]; done: (s: ControlSource) => void }
+/** Ruhestellung der Gamepads erst einlesen (~0,25 s): die ersten Abfragen liefern teils noch alte Werte. */
+const LEARN_SETTLE_MS = 250;
+interface Learning { continuous: boolean; baseline: PadState[]; since: number; done: (s: ControlSource) => void }
 let learning: Learning | null = null;
 const learnListeners = new Set<(on: boolean) => void>();
 const setLearning = (l: Learning | null) => {
@@ -30,7 +32,7 @@ export function readPads(): PadState[] {
 
 /** Nächste passende Eingabe als Quelle liefern (continuous: nur Regler/Achsen, für Reglerziele). */
 export function startLearn(continuous: boolean, done: (s: ControlSource) => void) {
-  setLearning({ continuous, baseline: readPads(), done: (s) => { setLearning(null); done(s); } });
+  setLearning({ continuous, baseline: readPads(), since: performance.now(), done: (s) => { setLearning(null); done(s); } });
 }
 export const cancelLearn = () => setLearning(null);
 
@@ -142,9 +144,13 @@ export function ControllerHost({ ui }: { ui: UiSettings }) {
       frame = requestAnimationFrame(tick);
       const pads = readPads();
       if (learning) {
+        if (performance.now() - learning.since < LEARN_SETTLE_MS) {
+          learning.baseline = pads; // Einschwingen: nur die Ruhestellung lesen
+          return;
+        }
         const s = learnFromPads(learning.baseline, pads, learning.continuous);
         if (s) learning.done(s);
-        else // neu erkannte Gamepads (erst nach dem ersten Tastendruck sichtbar) in den Ausgangszustand aufnehmen
+        else // neu erkannte Gamepads (erst nach dem ersten Tastendruck sichtbar): Ruhestellung = jetziger Stand
           for (const p of pads) if (!learning.baseline.some((b) => b.id === p.id)) learning.baseline.push(p);
         return;
       }
