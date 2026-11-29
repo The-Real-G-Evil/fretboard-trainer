@@ -222,11 +222,9 @@ void AudioEngine::setNoiseGate (const NoiseGate::Parameters& p) noexcept
     gateParamsVersion.fetch_add (1, std::memory_order_release);
 }
 
-void AudioEngine::setEffects (const EffectParameters& p)
+void AudioEngine::setEffects (const EffectChainConfig& config)
 {
-    const juce::SpinLock::ScopedLockType sl (effectsLock);
-    pendingEffects = p;
-    effectsChanged.store (true, std::memory_order_release);
+    effects.setConfig (config); // baut die Zusammenstellung hier, der Audio-Thread haengt sie nur ein
 }
 
 void AudioEngine::setInsert (AudioInsert* next)
@@ -238,17 +236,6 @@ void AudioEngine::setInsert (AudioInsert* next)
     insert.store (next, std::memory_order_release);
     while (insertBusy.load (std::memory_order_acquire) > 0)
         juce::Thread::sleep (1);
-}
-
-void AudioEngine::applyPendingEffects() noexcept
-{
-    if (! effectsChanged.load (std::memory_order_acquire))
-        return;
-    const juce::SpinLock::ScopedTryLockType sl (effectsLock);
-    if (! sl.isLocked())
-        return; // naechster Block
-    effects.setParameters (pendingEffects);
-    effectsChanged.store (false, std::memory_order_relaxed);
 }
 
 void AudioEngine::setMetronome (const MetronomeSettings& m) noexcept
@@ -320,12 +307,7 @@ void AudioEngine::audioDeviceAboutToStart (juce::AudioIODevice* device)
     songPlayer.prepare (device->getCurrentSampleRate(), static_cast<int> (scratch.size()));
     effectsLeft.assign (scratch.size(), 0.0f);
     effectsRight.assign (scratch.size(), 0.0f);
-    {
-        const juce::SpinLock::ScopedLockType sl (effectsLock);
-        effects.setParameters (pendingEffects);
-        effectsChanged.store (false);
-    }
-    effects.prepare (device->getCurrentSampleRate());
+    effects.prepare (device->getCurrentSampleRate(), static_cast<int> (scratch.size()));
     maxBlockSize.store (static_cast<int> (scratch.size()));
     if (auto* ins = insert.load (std::memory_order_acquire))
         ins->prepareInsert (device->getCurrentSampleRate(), static_cast<int> (scratch.size()));
@@ -367,7 +349,6 @@ void AudioEngine::audioDeviceIOCallbackWithContext (const float* const* inputCha
     const juce::ScopedNoDenormals noDenormals; // Hall- und Delayfahnen klingen gegen null aus
     applyPendingGateParameters();
     applyPendingMetronome();
-    applyPendingEffects();
 
     const auto gainIn = inputGain.load (std::memory_order_relaxed);
     const auto targetMonitorGain = monitoringOn.load (std::memory_order_relaxed)

@@ -1,6 +1,7 @@
 // Typisierte Bridge-API (SPEC Abschnitt 9, Phase-1-Teilmenge).
 
-import type { EffectParams } from "./effects/effects";
+import type { EffectChain } from "./effects/effects";
+import type { DeviceFile } from "./effects/devices";
 import { callNative, onEvent } from "./juce";
 
 export interface DeviceType {
@@ -57,6 +58,9 @@ export interface NoiseGateParams {
   releaseMs: number;
   hysteresisDb: number;
 }
+
+export interface MidiInputs { devices: { id: string; name: string }[]; current: string }
+export interface MidiInEvent { type: "cc" | "note" | "pc"; channel: number; number: number; value: number }
 
 export interface DetectionConfig {
   minHz: number;
@@ -423,7 +427,7 @@ export const api = {
   onAudioDevice: (fn: (e: AudioDeviceEvent) => void) => onEvent<AudioDeviceEvent>("audioDevice", fn),
   setMonitoring: (on: boolean, volumeDb: number) => callNative<void>("setMonitoring", on, volumeDb),
   setNoiseGate: (p: NoiseGateParams) => callNative<void>("setNoiseGate", p),
-  getEffects: () => callNative<EffectParams>("getEffects"),
+  getEffects: () => callNative<EffectChain>("getEffects"),
   getModules: () => callNative<ModulesInfo>("getModules"),
   addModuleFolder: () => callNative<ModulesInfo | null>("addModuleFolder"),
   removeModuleFolder: (path: string) => callNative<ModulesInfo>("removeModuleFolder", path),
@@ -448,7 +452,17 @@ export const api = {
   setPluginEnabled: (slot: number, on: boolean) => callNative<PluginState>("setPluginEnabled", slot, on),
   openPluginEditor: (slot: number) => callNative<PluginState>("openPluginEditor", slot),
   onPluginScan: (fn: (e: PluginScanEvent) => void) => onEvent<PluginScanEvent>("pluginScan", fn),
-  setEffects: (p: Partial<EffectParams>) => callNative<EffectParams>("setEffects", p),
+  /** Ganze Kette setzen (Reihenfolge, An/Aus, Werte); liefert die begrenzte Kette. */
+  setEffects: (fx: EffectChain) => callNative<EffectChain>("setEffects", fx),
+  /** Eigene Effektgeräte (*.json) aus dem Geräteordner. */
+  getEffectDevices: () => callNative<{ folder: string; devices: DeviceFile[] }>("getEffectDevices"),
+  /** Ein Reglerwert eines Moduls (schnell, ohne Neuaufbau: MIDI, Joystick). */
+  setEffectParam: (id: string, key: string, value: number) => callNative<boolean>("setEffectParam", id, key, value),
+  setEffectOn: (id: string, on: boolean) => callNative<boolean>("setEffectOn", id, on),
+  getMidiInputs: () => callNative<MidiInputs>("getMidiInputs"),
+  /** MIDI-Eingang zur Steuerung wählen ("" = aus). */
+  setMidiInput: (id: string) => callNative<MidiInputs & { error?: string }>("setMidiInput", id),
+  onMidiIn: (fn: (e: MidiInEvent) => void) => onEvent<MidiInEvent>("midiIn", fn),
   setDetectionConfig: (c: DetectionConfig) => callNative<void>("setDetectionConfig", c),
   getSettings: () => callNative<AppSettings>("getSettings"),
   getUiSettings: () => callNative<Record<string, unknown>>("getUiSettings"),

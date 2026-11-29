@@ -18,6 +18,73 @@ export const EN: Record<string, string> = {
   "Version & Updates": "Version & updates",
   "Vollbild (Alt+Enter)": "Full screen (Alt+Enter)",
   "Vorzähler": "Count-in",
+  "Rückkopplung zwischen Lautsprecher und Saite: Klingt der Ton ab, schwingt sich ein Oberton auf und hält. Abdämpfen beendet es.": "Feedback between speaker and string: as the note decays, an overtone builds up and sustains. Muting the strings stops it.",
+  "Abstand": "Distance",
+  "Stärke": "Amount",
+  "Oberton": "Overtone",
+  "Oktave + Quinte": "Octave + fifth",
+  "2 Oktaven": "2 octaves",
+  "Einsatz": "Bloom",
+  "Gerät nicht gefunden – {model}": "Device not found – {model}",
+  "Geräte": "Devices",
+  "eigenes Gerät": "own device",
+  "Grundmodule": "Basic modules",
+  "Eigene Geräte: JSON-Dateien im Geräteordner (Format in EFFEKTGERAETE.md).": "Own devices: JSON files in the device folder (format in EFFEKTGERAETE.md).",
+  "Ordner öffnen": "Open folder",
+  "{n} Hinweise zu Gerätedateien": "{n} notes on device files",
+  "keine Gerätedatei": "not a device file",
+  "unbekanntes Klangmodell „{model}“": "unknown sound model “{model}”",
+  "ungültige Kennung „{id}“ (Kleinbuchstaben, Ziffern, Bindestrich)": "invalid id “{id}” (lowercase letters, digits, hyphen)",
+  "Name fehlt": "name missing",
+  "Regler {n}: unbekannter Parameter": "control {n}: unknown parameter",
+  "keine Regler – das Gerät hat nur feste Werte": "no controls – the device only has fixed values",
+  "Grüner Mittenschieber": "Green Mid Pusher",
+  "Angelehnt an die grünen Overdrive-Pedale der späten 70er: betonte Mitten, die Tiefen bleiben sauber. Klassisch vor einem leicht angezerrten Verstärker.": "Inspired by the green overdrive pedals of the late 70s: pushed mids, clean lows. Classic in front of a slightly driven amp.",
+  "Schwarze Säge": "Black Saw",
+  "Angelehnt an die schwarzen Distortion-Pedale der 80er: kräftig, rau, mit einem Filter von dunkel bis offen.": "Inspired by the black distortion pedals of the 80s: strong and raw, with a filter from dark to open.",
+  "Großer Fuzzball": "Big Fuzzball",
+  "Angelehnt an die großen Fuzz-Kisten der 70er: dicker Sustain, Klangregelung mit Mittensenke.": "Inspired by the big fuzz boxes of the 70s: thick sustain, tone control with scooped mids.",
+  "Bass-Druckmacher": "Bass Pusher",
+  "Overdrive für Bass: Clean-Anteil hält das Fundament, die Verzerrung bringt Biss.": "Overdrive for bass: the clean blend keeps the foundation, the drive adds bite.",
+  "Bass-Unterbau": "Bass Sub",
+  "Octaver für Bass: eine und zwei Oktaven tiefer. Einzelne Töne spielen, keine Akkorde.": "Octaver for bass: one and two octaves down. Play single notes, no chords.",
+  "Weinender Fuß": "Crying Foot",
+  "Klassisches Wah-Pedal: Pedalstellung von Hand (später auch per MIDI oder Joystick).": "Classic wah pedal: pedal position by hand (later also via MIDI or joystick).",
+  "Hüllkurven-Quak": "Envelope Quack",
+  "Auto-Wah: das Filter öffnet sich mit dem Anschlag – funkig für Bass und Gitarre.": "Auto-wah: the filter opens with your attack – funky on bass and guitar.",
+  "Düsenjet": "Jet Plane",
+  "Flanger mit kräftiger Rückkopplung für den typischen Düsenjet-Klang.": "Flanger with strong feedback for the typical jet sound.",
+  "Oranger Wirbel": "Orange Swirl",
+  "Angelehnt an die kleinen Phaser mit einem einzigen Regler: nur das Tempo, der Rest ist fest eingestellt.": "Inspired by the small one-knob phasers: only the speed, everything else is preset.",
+  "Studio-Sustainer": "Studio Sustainer",
+  "Kompressor mit zwei Reglern: Sustain und Pegel; Verhältnis und Zeiten sind passend voreingestellt.": "Compressor with two controls: sustain and level; ratio and times are preset.",
+  "Bandecho": "Tape Echo",
+  "Warmes Echo mit gedämpften Wiederholungen, wie von einer Bandmaschine.": "Warm echo with damped repeats, like a tape machine.",
+  "Weiche Sättigung mit betonten Mitten; die Tiefen bleiben sauber. Clean-Anteil hält beim Bass die Tiefen.": "Soft saturation with pushed mids; the lows stay clean. The clean blend keeps the lows on bass.",
+  "Kräftigere, asymmetrische Verzerrung; Klang von dunkel bis offen.": "Stronger, asymmetric distortion; tone from dark to open.",
+  "Zwei harte Begrenzerstufen, viel Sustain; Klang mit Mittensenke.": "Two hard clipping stages, lots of sustain; tone with scooped mids.",
+  "Wandernde Auslöschungen im Klangbild – schwebend bis wirbelnd.": "Moving notches in the sound – from gentle to swirling.",
+  "Rückkopplung": "Feedback",
+  "Düsenjet-Effekt durch eine sehr kurze, schwankende Verzögerung.": "Jet-plane effect from a very short, sweeping delay.",
+  "Verzögerung": "Delay",
+  "Fügt eine und zwei Oktaven tiefer (und eine höher) hinzu – einstimmig spielen.": "Adds one and two octaves down (and one up) – play single notes.",
+  "Original": "Dry",
+  "1 Oktave tiefer": "1 octave down",
+  "2 Oktaven tiefer": "2 octaves down",
+  "1 Oktave höher": "1 octave up",
+  "Resonanter Filter: Pedalstellung von Hand oder mit „Auto“ nach der Anschlagstärke.": "Resonant filter: pedal position by hand or, with “Auto”, following your attack.",
+  "Pedal": "Pedal",
+  "Resonanz": "Resonance",
+  "Empfindlichkeit": "Sensitivity",
+  "Module per Griff ⠿ ziehen oder mit ◀ ▶ verschieben; das Signal läuft entlang der Linie.":
+    "Drag modules by the grip ⠿ or move them with ◀ ▶; the signal follows the line.",
+  "Instrument": "Instrument",
+  "Ausgang": "Output",
+  "Ziehen zum Verschieben": "Drag to move",
+  "Früher in der Kette": "Earlier in the chain",
+  "Später in der Kette": "Later in the chain",
+  "Höchstens {n} Module": "At most {n} modules",
+  "Effekt hinzufügen": "Add effect",
   "Neues Audiogerät erkannt: „{device}“ – als Eingang verwenden?": "New audio device detected: “{device}” – use it as input?",
   "Verwenden": "Use",
   "Nein": "No",
@@ -318,9 +385,6 @@ export const EN: Record<string, string> = {
   "Gleicht laute und leise Anschläge an, mehr Sustain.": "Evens out loud and soft attacks, more sustain.",
   "Verhältnis": "Ratio",
   "Aufholen": "Makeup",
-  "Verzerrung": "Distortion",
-  "Overdrive (weich), Distortion (kräftiger), Fuzz (hart). Clean-Anteil hält beim Bass die Tiefen.":
-    "Overdrive (soft), distortion (stronger), fuzz (hard). The clean blend keeps the low end on bass.",
   "Ton|Klang": "Tone",
   "Clean-Anteil": "Clean blend",
   "Bässe (100 Hz), Mitten (einstellbar), Höhen (3 kHz).": "Bass (100 Hz), mids (adjustable), treble (3 kHz).",
@@ -800,4 +864,248 @@ export const EN: Record<string, string> = {
   "Ergebnis nicht schreibbar": "Cannot write result",
   "Plugin konnte nicht geladen werden.": "The plugin could not be loaded.",
   "Für dieses Instrument gibt es noch keine auswertbaren Aufnahmen.": "There are no usable recordings for this instrument yet.",
+  // Effekte: Pedalschaltungen
+  "Pedalschaltung": "Pedal circuit",
+  "Bauteilgenau nachgerechnete Pedalschaltung.": "Pedal circuit simulated component by component.",
+  "Pedalschaltungen (bauteilgenau)": "Pedal circuits (component-level)",
+  "Mittenbuckel-Overdrive": "Mid-Hump Overdrive",
+  "Bauteilgenau nachgerechnet: Operationsverstärker mit Dioden in der Gegenkopplung, betonte Mitten um 720 Hz, weiche asymmetrische Begrenzung.":
+    "Simulated component by component: op-amp with diodes in the feedback loop, mids emphasised around 720 Hz, soft asymmetric clipping.",
+  "Filter-Distortion": "Filter Distortion",
+  "Bauteilgenau nachgerechnet: langsamer Operationsverstärker mit sehr viel Verstärkung, Siliziumdioden gegen Masse, Filter von offen bis dunkel.":
+    "Simulated component by component: slow op-amp with very high gain, silicon diodes to ground, filter from open to dark.",
+  "Germanium-Fuzz": "Germanium Fuzz",
+  "Bauteilgenau nachgerechnet: zwei Germaniumtransistoren mit Rückkopplung – rund, asymmetrisch, mit dem typischen Aufreißen beim Anschlag.":
+    "Simulated component by component: two germanium transistors with feedback – round, asymmetric, with the typical bloom on the attack.",
+  // Effekte: weitere Pedalschaltungen
+  "Plus-Zerre": "Plus Drive",
+  "Ein Operationsverstärker mit viel Verstärkung, danach Siliziumdioden gegen Masse: rau und direkt.":
+    "One op-amp with lots of gain, then silicon diodes to ground: raw and direct.",
+  "Plus-Zerre grau": "Plus Drive Grey",
+  "Wie die Plus-Zerre, mit Tiefpass am Eingang und weicherem Höhenverlauf.":
+    "Like the Plus Drive, with an input low-pass and smoother highs.",
+  "Plus-Zerre 308": "Plus Drive 308",
+  "Wie die Plus-Zerre mit dem langsamen LM308: körniger, mit weniger Höhen.":
+    "Like the Plus Drive with the slow LM308: grainier, fewer highs.",
+  "Goldene Endstufe": "Golden Power Amp",
+  "Zwei kleine Leistungsverstärker hintereinander: dreckig, laut, ohne Klangregelung.":
+    "Two small power amps in a row: dirty, loud, no tone control.",
+  "Zweistufen-Blues": "Two-Stage Blues",
+  "Zwei Verstärkerstufen, die zweite mit Dioden in der Gegenkopplung: transparenter Crunch.":
+    "Two gain stages, the second with diodes in the feedback loop: transparent crunch.",
+  "Leuchtdioden-Crunch": "LED Crunch",
+  "Zwei Verstärkerstufen, rote Leuchtdioden als Begrenzer: offen, viel Lautstärke-Reserve.":
+    "Two gain stages, red LEDs as clippers: open, lots of headroom.",
+  "Bass-Höhen-Vorstufe": "Bass-Treble Preamp",
+  "Vorstufe mit Dioden-Clipping und aktiver Bass-/Höhenregelung – vom Booster bis zum Overdrive.":
+    "Preamp with diode clipping and active bass/treble – from booster to overdrive.",
+  "Kapellenton": "Chapel Tone",
+  "Ein Transistor, zwei Emitter-Netzwerke und Germaniumdioden: warm und weich.":
+    "One transistor, two emitter networks and germanium diodes: warm and soft.",
+  "Kurbler": "Cranker",
+  "Ein Transistor, asymmetrische Germaniumdioden, nur ein Regler: simpel und kratzig.":
+    "One transistor, asymmetric germanium diodes, a single knob: simple and scratchy.",
+  "Mittenregler-Zerre": "Mid-Control Drive",
+  "Zwei Verstärkerstufen, Dioden gegen Masse und eine Klangregelung mit Mitten wie am Röhrenverstärker.":
+    "Two gain stages, diodes to ground and a tone stack with mids like a tube amp.",
+  "Ein-Transistor-Antrieb": "One-Transistor Drive",
+  "Eine einzige Transistorstufe: der Klassiker unter den Selbstbau-Boostern, leicht angezerrt.":
+    "A single transistor stage: the classic DIY booster, lightly driven.",
+  "Dreistufen-JFET": "Three-Stage JFET",
+  "Drei Feldeffekttransistor-Stufen wie ein Röhren-Vorverstärker: britischer Crunch.":
+    "Three field-effect transistor stages like a tube preamp: British crunch.",
+  "Strahl": "Ray",
+  "Operationsverstärker mit Dioden und Gain in der Gegenkopplung, getrennte Bass- und Höhenregler.":
+    "Op-amp with diodes and gain in the feedback loop, separate bass and treble.",
+  "Katze": "Cat",
+  "Zwei Verstärkerstufen ohne Dioden: die Operationsverstärker selbst begrenzen – hart und laut.":
+    "Two gain stages without diodes: the op-amps themselves clip – hard and loud.",
+  "Braunauge": "Brown Eye",
+  "Fünf Stufen mit Leuchtdioden- und Diodenbegrenzung, Tight-Filter: hohe Verzerrung mit festem Bass.":
+    "Five stages with LED and diode clipping and a tight filter: high gain with a firm low end.",
+  "Sustain-Turm Amerika": "Sustain Tower American",
+  "Vier Transistorstufen mit Dioden-Clipping und Tone-Regler (Variante Amerika): straff und mittig.":
+    "Four transistor stages with diode clipping and a tone knob (American variant): tight and mid-heavy.",
+  "Sustain-Turm Grün": "Sustain Tower Green",
+  "Vier Transistorstufen mit Dioden-Clipping und Tone-Regler (Variante Grün): dunkel und dick.":
+    "Four transistor stages with diode clipping and a tone knob (Green variant): dark and thick.",
+  "Sustain-Turm Widder": "Sustain Tower Ram",
+  "Vier Transistorstufen mit Dioden-Clipping und Tone-Regler (Variante Widder): rau mit viel Sustain.":
+    "Four transistor stages with diode clipping and a tone knob (Ram variant): raw with lots of sustain.",
+  "Sustain-Turm Dreieck": "Sustain Tower Triangle",
+  "Vier Transistorstufen mit Dioden-Clipping und Tone-Regler (Variante Dreieck): offen und lebendig.":
+    "Four transistor stages with diode clipping and a tone knob (Triangle variant): open and lively.",
+  "Sustain-Turm V3": "Sustain Tower V3",
+  "Vier Transistorstufen mit Dioden-Clipping und Tone-Regler (Variante V3): glatt und kraftvoll.":
+    "Four transistor stages with diode clipping and a tone knob (V3 variant): smooth and powerful.",
+  "Sustain-Turm Violett": "Sustain Tower Violet",
+  "Vier Transistorstufen mit Dioden-Clipping und Tone-Regler (Variante Violett): weich mit vollen Tiefen.":
+    "Four transistor stages with diode clipping and a tone knob (Violet variant): soft with full lows.",
+  // Effekte: Pedalschaltungen (Modulation, Dynamik, Delay & Hall)
+  "Kategorien": "Categories",
+  "{n} Effekte": "{n} effects",
+  "Weitere": "More",
+  "Kleiner Kreisel": "Little Spinner",
+  "Großer Kreisel": "Big Spinner",
+  "Schutzengel": "Guardian Angel",
+  "Wellengang": "Swell",
+  "Zitterkasten": "Shiver Box",
+  "Pulsschlag": "Heartbeat",
+  "Dynamo": "Dynamo",
+  "Pressluft": "Air Press",
+  "Sparpresse": "Budget Press",
+  "Zwinge": "Clamp",
+  "Daumenschraube": "Thumbscrew",
+  "Türsteher": "Bouncer",
+  "Blauecho": "Blue Echo",
+  "Hallraum": "Echo Chamber",
+  "Bandschleife": "Tape Loop",
+  "Zwei JFET-Allpassstufen mit eigenem LFO: der sanfte, schwebende Phaser mit nur einem Regler.": "Two JFET all-pass stages with their own LFO: the gentle, floating phaser with a single knob.",
+  "Vier JFET-Allpassstufen mit Rückkopplung: kräftiger, singender Phaser mit Tiefe-Regler.": "Four JFET all-pass stages with feedback: strong, singing phaser with a depth knob.",
+  "Chorus mit Echo-Chip bei kürzester Verzögerung: das Signal schwebt und verdoppelt sich.": "Chorus with an echo chip at its shortest delay: the signal floats and doubles.",
+  "Tremolo mit Lichtschranke aus LED und Fotowiderstand: Wellenform von weich bis hart, Symmetrie und Pausen einstellbar.": "Tremolo with an LED and photoresistor: waveform from soft to hard, adjustable symmetry and gaps.",
+  "Einfaches Transistor-Tremolo der 60er: der Verstärker zerrt früh, das Zittern ist ruppig.": "Simple 60s transistor tremolo: the amplifier breaks up early, the throb is rough.",
+  "Tremolo mit Transistor-Multivibrator: pulsierend, mit Rate, Tiefe und Lautstärke.": "Tremolo with a transistor multivibrator: pulsing, with rate, depth and volume.",
+  "Kompressor mit Steilheitsverstärker (OTA): der klassische, knackige Sustain mit Sensitivity und Output.": "Compressor with a transconductance amplifier (OTA): the classic, snappy sustain with sensitivity and output.",
+  "Wie der Dynamo, mit gefilterter Versorgung und anderem Eingang: etwas runder.": "Like the Dynamo, with a filtered supply and a different input: a little rounder.",
+  "Kompressor mit Lichtschranke in der Gegenkopplung: weich, langsam und natürlich (Bass-Bestückung).": "Compressor with an LED and photoresistor in the feedback loop: soft, slow and natural (bass values).",
+  "JFET-Kompressor mit Germaniumdiode: drückt erst bei kräftigem Anschlag, leise Töne bleiben unverändert.": "JFET compressor with a germanium diode: squeezes only on hard picking, quiet notes stay untouched.",
+  "Kompressor mit OTA und Spitzengleichrichter: Threshold, Ratio, Attack, Release und Level einzeln einstellbar.": "Compressor with an OTA and a peak detector: threshold, ratio, attack, release and level each adjustable.",
+  "Noisegate: schließt bei Stille, öffnet beim Anschlag, Haltezeit etwa 0,15 s.": "Noise gate: closes in silence, opens on the attack, hold time about 0.15 s.",
+  "Echo mit Echo-Chip: 60 bis 630 ms, Feedback und Mix – je länger, desto dunkler.": "Echo with an echo chip: 60 to 630 ms, feedback and mix – the longer, the darker.",
+  "Echo mit Echo-Chip und dunkleren Filtern: klingt nach Band, mit Repeat, Level und Tone.": "Echo with an echo chip and darker filters: sounds like tape, with repeat, level and tone.",
+  "Hall mit eingebautem Hallmodul: Decay und Mix.": "Reverb with a built-in reverb module: decay and mix.",
+  "Dynamik": "Dynamics",
+  "Delay & Hall": "Delay & Reverb",
+  // Effekte: Pedalschaltungen (Fuzz, Booster, Distortion, Wah)
+  "Silizium-Gesicht": "Silicon Face",
+  "Zwei Siliziumtransistoren mit Rückkopplung: der runde Fuzz-Klassiker, heller und bissiger als Germanium.":
+    "Two silicon transistors with feedback: the round fuzz classic, brighter and sharper than germanium.",
+  "Germanium-Gesicht 69": "Germanium Face 69",
+  "Germanium-Fuzz mit Bias- und Contour-Regler: vom satten Sustain bis zum spuckenden Zerfall.":
+    "Germanium fuzz with bias and contour: from thick sustain to sputtering decay.",
+  "Leichtes Fuzz": "Easy Fuzz",
+  "Ein Silizium- und ein Germaniumtransistor, nur ein Volume-Regler: einfach und kräftig.":
+    "One silicon and one germanium transistor, just a volume knob: simple and strong.",
+  "Bieger II": "Bender II",
+  "Drei Germaniumtransistoren: der rau-singende Fuzz der 60er mit viel Sustain.":
+    "Three germanium transistors: the raw, singing 60s fuzz with lots of sustain.",
+  "Bieger III": "Bender III",
+  "Germanium-Darlington, Diodenbegrenzung und Tone-Regler: fetter und kontrollierter.":
+    "Germanium Darlington, diode clipping and a tone knob: fatter and more controlled.",
+  "Chef-Fuzz": "Boss Fuzz",
+  "Zwei Transistoren mit Diodenbegrenzung gegen Masse: kratzig, kompakt, mit kräftigem Anschlag.":
+    "Two transistors with diodes to ground: scratchy, compact, with a strong attack.",
+  "Rechteckwelle": "Square Wave",
+  "Bipolar- und JFET-Stufe mit Germaniumdioden: zerrt bis zur Rechteckwelle, Balance blendet die Begrenzung.":
+    "Bipolar and JFET stage with germanium diodes: drives into a square wave, balance blends the clipping.",
+  "Fabrik": "Factory",
+  "Germanium-Fuzz mit fünf Reglern: Versorgung, Drive, Kompression, Gate und Lautstärke – vom Brummen bis zum Abreißen.":
+    "Germanium fuzz with five knobs: supply, drive, compression, gate and volume – from buzz to sputter.",
+  "Fuchs-Oktave": "Fox Octave",
+  "Fuzz mit Oktave nach oben durch Gleichrichtung: hoch und glockig, am besten am Hals gespielt.":
+    "Fuzz with an upper octave from rectification: high and bell-like, best played up the neck.",
+  "Durcheinander": "Scrambled",
+  "Oktav-Fuzz mit Texture-Regler und Mischung mit dem Original: verdreht und schmatzend.":
+    "Octave fuzz with a texture knob and a blend with the dry signal: twisted and slurpy.",
+  "Lineal": "Ruler",
+  "Ein Transistor, sauber und linear: hebt den Pegel, ohne den Klang zu verändern.":
+    "One transistor, clean and linear: raises the level without changing the tone.",
+  "Vogel": "Bird",
+  "Höhenbooster mit einem Transistor: schneidet die Tiefen ab und hebt die Höhen.":
+    "Treble booster with one transistor: cuts the lows, lifts the highs.",
+  "Kontrolle": "Control",
+  "Zwei OPV-Stufen; Fat blendet von neutral bis zur kräftigen Tiefenanhebung.":
+    "Two op-amp stages; Fat blends from neutral to a strong low-end lift.",
+  "Schwert": "Sword",
+  "Zwei JFET-Stufen an 18 V: viel Lautstärke-Reserve, warm und offen.":
+    "Two JFET stages at 18 V: lots of headroom, warm and open.",
+  "Mai": "May",
+  "Ein Transistor mit Höhenfilter am Eingang: leicht mittiger Höhenbooster.":
+    "One transistor with an input treble filter: slightly mid-focused treble booster.",
+  "Ehrenkreuz": "Cross",
+  "OPV-Booster mit bis zu 22-facher Verstärkung: sauber bis leicht angezerrt.":
+    "Op-amp booster with up to 22× gain: clean to lightly driven.",
+  "Maulwurf": "Mole",
+  "Ein Transistor mit gedämpften Höhen: hebt vor allem die Tiefen – für Bass.":
+    "One transistor with damped highs: mostly lifts the lows – for bass.",
+  "Reichweite": "Range",
+  "Germanium-Höhenbooster der 60er: ein Transistor, 3,3 nF am Eingang, glasige Höhen.":
+    "60s germanium treble booster: one transistor, 3.3 nF at the input, glassy highs.",
+  "Feldplatte": "Field Plate",
+  "MOSFET-Booster mit Gain über den Source-Bypass: weich und röhrenähnlich.":
+    "MOSFET booster with gain via the source bypass: soft and tube-like.",
+  "Harter Brocken": "Hard Nut",
+  "MOSFET-Stufe mit Volume als Source-Widerstand: kräftiger Booster mit Biss.":
+    "MOSFET stage with volume as source resistor: strong booster with bite.",
+  "Puffer": "Buffer",
+  "JFET-Puffer: entkoppelt das Instrument von langen Kabeln, der Klang bleibt.":
+    "JFET buffer: decouples the instrument from long cables, the tone stays.",
+  "Plus-Zerre v2": "Plus Drive v2",
+  "Die Plus-Zerre in der zweiten Fassung: etwas mehr Bass und offener.":
+    "The Plus Drive, second version: a little more bass and more open.",
+  "Schwarzkasten": "Black Box",
+  "Transistor-Vorstufe, OPV, Dioden und Tone-Blende: der orange Distortion-Klassiker.":
+    "Transistor preamp, op-amp, diodes and a tone blend: the orange distortion classic.",
+  "Elektra": "Electra",
+  "Ein Transistor, zwei Siliziumdioden gegen Masse: einfacher, roher Verzerrer.":
+    "One transistor, two silicon diodes to ground: simple, raw distortion.",
+  "Lius": "Lius",
+  "Ein Transistor mit Gain im Emitter und Dioden gegen Masse: kompakt und knackig.":
+    "One transistor with gain in the emitter and diodes to ground: compact and punchy.",
+  "Rossverzerrer": "Ross Distortion",
+  "OPV mit Germaniumdioden gegen Masse: weicher als die Plus-Zerre, mit runder Begrenzung.":
+    "Op-amp with germanium diodes to ground: softer than the Plus Drive, with rounded clipping.",
+  "Maximalverzerrer": "Max Distortion",
+  "Transistor-Vorstufe und Leistungsverstärker LM386 mit Drei-Band-Klangregelung (vereinfacht nachgebaut).":
+    "Transistor preamp and LM386 power amp with a three-band tone stack (simplified).",
+  "Gelassenheit": "Serenity",
+  "OPV mit MOSFETs als Begrenzer und Voice-Regler: dynamisch, nah am Röhrenverstärker.":
+    "Op-amp with MOSFETs as clippers and a voice knob: dynamic, close to a tube amp.",
+  "Lama": "Llama",
+  "Zwei ungepufferte CMOS-Inverter als Verstärker: weich komprimiert, röhrenähnlich.":
+    "Two unbuffered CMOS inverters as amplifiers: softly compressed, tube-like.",
+  "Klagendes Wah": "Crying Wah",
+  "Wah-Pedal mit echter Spule, bauteilgenau: Pedal per Hand, MIDI oder Joystick.":
+    "Wah pedal with a real inductor, component by component: pedal by hand, MIDI or joystick.",
+  "Singendes Wah": "Singing Wah",
+  "Der zweite Wah-Klassiker: ohne Eingangspuffer, etwas andere Werte, schmalerer Bereich.":
+    "The other wah classic: no input buffer, slightly different values, narrower range.",
+  // Effekte: Steuerung (MIDI, Joystick, Tasten)
+  "Preset: {name}": "Preset: {name}",
+  "MIDI-Regler {n}": "MIDI CC {n}",
+  "MIDI-Note {n}": "MIDI note {n}",
+  "MIDI-Programm {n}": "MIDI program {n}",
+  "Kanal {n}": "channel {n}",
+  "Taste {n} (analog)": "button {n} (analog)",
+  "Achse {n}": "axis {n}",
+  "Taste {n}": "button {n}",
+  "An/Aus": "On/Off",
+  "Preset": "Preset",
+  "Nächstes Preset": "Next preset",
+  "Voriges Preset": "Previous preset",
+  "Diese Zuordnung gibt es schon.": "This assignment already exists.",
+  "Zugeordnet: {src}": "Assigned: {src}",
+  "Steuerung": "Control",
+  "Regler, An/Aus und Presets lassen sich mit einem MIDI-Controller, einem Joystick oder Gamepad (z. B. als Wah-Pedal) und mit Tastenkombinationen steuern – auf jeder Seite der App.":
+    "Knobs, on/off and presets can be controlled with a MIDI controller, a joystick or gamepad (e.g. as a wah pedal) and with key combinations – on every page of the app.",
+  "MIDI-Eingang": "MIDI input",
+  "(kein MIDI)": "(no MIDI)",
+  "Aktualisieren": "Refresh",
+  "Das zuletzt gewählte MIDI-Gerät ist nicht angeschlossen.": "The last selected MIDI device is not connected.",
+  "Modul fehlt in der aktuellen Kette": "Module missing from the current chain",
+  "umgekehrt": "inverted",
+  "Zuordnung entfernen": "Remove assignment",
+  "Noch keine Zuordnungen.": "No assignments yet.",
+  "– Ziel wählen –": "– choose target –",
+  "Presets": "Presets",
+  "Lernen": "Learn",
+  "Jetzt den MIDI-Regler drehen oder die Joystick-Achse bzw. das Pedal bewegen … (Esc bricht ab)":
+    "Now turn the MIDI knob or move the joystick axis or pedal … (Esc cancels)",
+  "Jetzt die Taste bzw. Tastenkombination drücken, den MIDI-Schalter betätigen oder die Gamepad-Taste drücken … (Esc bricht ab)":
+    "Now press the key or key combination, the MIDI switch or the gamepad button … (Esc cancels)",
+  "Joysticks und Gamepads werden erst nach dem ersten Tastendruck am Gerät erkannt – vor dem Lernen einmal eine Taste drücken.":
+    "Joysticks and gamepads are only detected after the first button press on the device – press a button once before learning.",
+  "Zuordnungen gelten für das Modul in der Kette; fehlt es nach einem Presetwechsel, ruht die Zuordnung, bis es wieder da ist.":
+    "Assignments apply to the module in the chain; if it is missing after a preset change, the assignment rests until it is back.",
 };

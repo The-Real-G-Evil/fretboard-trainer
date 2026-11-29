@@ -1,6 +1,6 @@
 # Fretboard Trainer – Anleitung
 
-Version 00.00.06
+Version 00.00.07
 
 Der Fretboard Trainer hilft dir, das Griffbrett zu lernen und Noten zu lesen. Du spielst auf deinem echten Instrument, die
 App hört über dein Audio-Interface zu, erkennt jeden Ton und bewertet Tonhöhe, Oktave und Timing. Geübt wird mit
@@ -39,7 +39,7 @@ Zufallsnoten, Tonleitern oder Liedern aus Guitar-Pro-Dateien, wahlweise mit Wied
 
 **Installieren unter Windows**
 
-1. `FretboardTrainer-00.00.06-Setup.exe` starten.
+1. `FretboardTrainer-00.00.07-Setup.exe` starten.
 2. Windows zeigt eventuell „Der Computer wurde durch Windows geschützt“ (das Installationsprogramm ist nicht signiert):
    *Weitere Informationen* → *Trotzdem ausführen*.
 3. Dem Assistenten folgen. Die App wird für deinen Benutzer installiert, Administratorrechte sind nicht nötig.
@@ -50,7 +50,7 @@ Aufnahmen bleiben dabei erhalten (siehe [Daten](#13-daten-versionen-lizenz)).
 
 **Installieren unter macOS**
 
-1. `FretboardTrainer-00.00.06-macos.dmg` öffnen und *Fretboard Trainer* auf *Programme* ziehen.
+1. `FretboardTrainer-00.00.07-macos.dmg` öffnen und *Fretboard Trainer* auf *Programme* ziehen.
 2. Die App ist nicht bei Apple beglaubigt. Beim ersten Start deshalb im Finder mit Rechtsklick → *Öffnen* → *Öffnen*
    starten (ab macOS 15: *Systemeinstellungen → Datenschutz & Sicherheit → Trotzdem öffnen*).
 3. Den Zugriff auf das **Mikrofon** erlauben – ohne ihn kommt kein Signal vom Audio-Interface an. Nachträglich:
@@ -58,9 +58,9 @@ Aufnahmen bleiben dabei erhalten (siehe [Daten](#13-daten-versionen-lizenz)).
 
 **Installieren unter Linux**
 
-- Debian/Ubuntu: `sudo apt install ./FretboardTrainer-00.00.06-linux-amd64.deb`, danach im Startmenü *Fretboard
+- Debian/Ubuntu: `sudo apt install ./FretboardTrainer-00.00.07-linux-amd64.deb`, danach im Startmenü *Fretboard
   Trainer* oder `fretboard-trainer` im Terminal.
-- Andere Distributionen: `FretboardTrainer-00.00.06-linux-x86_64.tar.gz` entpacken und im entpackten Ordner
+- Andere Distributionen: `FretboardTrainer-00.00.07-linux-x86_64.tar.gz` entpacken und im entpackten Ordner
   `./fretboard-trainer` starten (oder per Doppelklick).
   Nötig sind WebKitGTK 4.1, GTK 3 und ALSA (für JACK zusätzlich die JACK-Bibliothek).
 
@@ -311,11 +311,82 @@ Seite *Statistik* (für das gewählte Instrument):
 Seite *Effekte*. Die Effekte wirken nur auf das **Mithören** (Mithören muss an sein) – die Tonerkennung bekommt immer
 das unbearbeitete Signal, Lied und Metronom bleiben unverändert.
 
-**Eigene Effekte** in fester Reihenfolge: Kompressor → Verzerrung (Overdrive, Distortion, Fuzz; *Clean-Anteil* hält
-beim Bass die Tiefen) → Equalizer → Chorus → Delay → Hall. Jeder Effekt hat einen Ein/Aus-Schalter und Regler.
+**Signalweg**: Die Seite zeigt den Weg des Signals als dicke Linie – links beginnt er beim Instrument (Gitarre bzw.
+Bass), läuft durch die Effekte und endet rechts beim Lautsprecher. Passen nicht alle Effekte in eine Zeile, läuft die
+Linie als Schlange weiter: am Zeilenende hinaus, eine Zeile tiefer wieder hinein und in Gegenrichtung weiter. Die
+Effekte wirken in der Reihenfolge entlang der Linie. Im maximierten Fenster oder im Vollbild passen mehr in eine Zeile.
 
-**Presets**: Trocken, Clean mit Hall, Crunch, Lead, Ambient, Bass clean, Bass Drive. Eigene Einstellungen speicherst du
-unter einem Namen (*Speichern*) und löschst sie mit *Preset löschen*. *Alle aus* schaltet alles ab.
+**Effekte zusammenstellen** (wie in einem Effekt-Rack):
+
+- **Ein/Aus**: Schalter mit Leuchtpunkt im Kopf des Effekts.
+- **Verschieben**: am Griff ⠿ auf einen anderen Effekt ziehen oder mit ◀ ▶ eine Stelle früher bzw. später.
+- **Hinzufügen**: *+ Effekt hinzufügen* am Ende der Kette öffnet die Bibliothek mit **Geräten** und
+  **Grundmodulen**. Derselbe Effekt darf mehrfach vorkommen (höchstens 16 Effekte).
+- **Entfernen**: ✕ im Kopf des Effekts.
+
+**Grundmodule** (alle Regler des Klangmodells):
+
+| Modul | Was es macht |
+|---|---|
+| Kompressor | gleicht laute und leise Anschläge an, mehr Sustain |
+| Overdrive | weiche Sättigung mit betonten Mitten; die Tiefen bleiben sauber |
+| Distortion | kräftiger, asymmetrisch, Filter von dunkel bis offen |
+| Fuzz | zwei harte Begrenzerstufen, viel Sustain, Klang mit Mittensenke |
+| Equalizer | Bässe, Mitten (einstellbar), Höhen |
+| Chorus, Phaser, Flanger | Schwebung, wandernde Auslöschungen, Düsenjet-Klang |
+| Delay, Hall | Echo, Raum; klingen nach dem Ausschalten aus |
+| Octaver | eine und zwei Oktaven tiefer, eine höher – einstimmig spielen |
+| Wah-Wah | resonanter Filter; *Pedal* von Hand, mit *Auto* folgt es der Anschlagstärke (Auto-Wah) |
+| Feedback | Rückkopplung zwischen Lautsprecher und Saite: Zuerst hörst du den Anschlag; klingt der Ton ab, schwingt sich ein Oberton auf und hält ihn. *Abstand* zum Lautsprecher (näher = stärker und schneller), *Stärke*, *Oberton* (Grundton, Oktave, Oktave + Quinte, zwei Oktaven), *Einsatz* (wie schnell es aufblüht), *Klang* (rund bis pfeifend). Ein neuer Anschlag beginnt von vorn, Abdämpfen der Saiten beendet das Feedback. |
+
+Bei Overdrive, Distortion und Fuzz hält der *Clean-Anteil* beim Bass die Tiefen.
+
+**Geräte** sind Grundmodule mit eigenem Namen, eigener Farbe und nur den wichtigsten Reglern – wie echte
+Effektpedale. Eingebaut sind u. a. *Grüner Mittenschieber* (Overdrive), *Schwarze Säge* (Distortion), *Großer
+Fuzzball*, *Bass-Druckmacher*, *Bass-Unterbau* (Octaver), *Weinender Fuß* (Wah), *Hüllkurven-Quak* (Auto-Wah),
+*Düsenjet* (Flanger), *Oranger Wirbel* (Phaser), *Studio-Sustainer* (Kompressor) und *Bandecho*. Die Namen sind
+eigene; die Beschreibung sagt, woran sich der Klang orientiert. **Eigene Geräte** legst du als JSON-Datei im Ordner
+`Dokumente\Fretboard Trainer\Effektgeraete` an (*Ordner öffnen* unten in der Bibliothek, danach *Neu einlesen*);
+das Format steht in `EFFEKTGERAETE.md` (im Programmordner bzw. im Quellcode).
+Delay- und Hallfahnen klingen beim Ausschalten und beim Umstellen der Kette natürlich weiter.
+
+**Pedalschaltungen (bauteilgenau)**: In der Bibliothek stehen außerdem echte Pedalschaltungen, nach Booster,
+Overdrive, Distortion, Fuzz, Wah, Modulation (Phaser, Chorus, Tremolo), Dynamik (Kompressoren, Noisegate) sowie
+Delay & Hall geordnet. Sie werden nicht nachgeahmt, sondern Bauteil für Bauteil nachgerechnet – Widerstände,
+Kondensatoren, Dioden, Transistoren und Operationsverstärker wie auf dem Schaltplan. Die Regler sind die Potis des
+Pedals; drehst du daran, verhält es sich wie das echte Gerät (auch per MIDI oder Joystick). Die Wah-Pedale haben eine echte Spule;
+ihr Pedal-Regler lässt sich gut einem Joystick oder MIDI-Expression-Pedal zuordnen. Phaser und Tremolos haben ihren
+eigenen Oszillator aus der Schaltung, Kompressoren regeln mit Steilheitsverstärker, JFET oder Lichtschranke (LED und
+Fotowiderstand) wie das Original. Die Echo-Pedale und der Chorus enthalten einen Echo-Chip, der Hall ein fertiges
+Hallmodul: Diese Bausteine sind nach ihrem Verhalten nachgebildet (Verzögerung wie im Datenblatt, je länger, desto
+dunkler; beim Hall der Hall der App), alles um sie herum Bauteil für Bauteil. Ein Pedal braucht je
+nach Schaltung etwa 1 bis 18 % eines Prozessorkerns; nur Pedale in der Kette werden berechnet. Beim Einsetzen dauert
+es einen Moment, bis die Schaltung eingeschwungen ist (beim Noisegate wie beim Original einige Sekunden). Drehst du
+einen Regler, fährt er in einem Bruchteil einer Sekunde auf den neuen Wert – so knackt es nicht.
+
+**Presets**: Trocken, Clean mit Hall, Crunch, Lead, Ambient, Bass clean, Bass Drive – jedes Preset ist eine ganze
+Kette mit Reihenfolge. Eigene Ketten speicherst du unter einem Namen (*Speichern*) und löschst sie mit *Preset
+löschen*. *Alle aus* schaltet alle Effekte ab, die Kette bleibt stehen.
+
+**Steuerung mit MIDI, Joystick und Tasten** (Karte *Steuerung* unter dem Signalweg): Regler, Ein/Aus und Presets
+lassen sich von außen bedienen – mit einem MIDI-Controller oder MIDI-Fußschalter, mit einem Joystick, Gamepad oder
+USB-Pedal (z. B. als Wah-Pedal) und mit Tastenkombinationen. Die Steuerung wirkt auf jeder Seite der App, also auch
+beim Üben.
+
+1. Für MIDI unter *MIDI-Eingang* das Gerät wählen (*Aktualisieren*, wenn es eben erst angesteckt wurde).
+2. Unter *Ziel* wählen, was gesteuert werden soll: einen Regler eines Effekts, *An/Aus* eines Effekts, ein bestimmtes
+   Preset oder *Nächstes Preset* / *Voriges Preset*.
+3. *Lernen* klicken und dann den MIDI-Regler drehen, die Joystick-Achse bzw. das Pedal bewegen, die Gamepad-Taste
+   drücken oder die Tastenkombination drücken. *Esc* bricht ab.
+
+Regler lassen sich nur mit stufenlosen Quellen stellen (MIDI-Regler, Achsen, analoge Schultertasten); sie fahren den
+ganzen Bereich des Reglers ab (bei Geräten den Bereich des Geräts). *umgekehrt* dreht die Richtung um, falls das Pedal
+andersherum arbeitet. Schalter und Presets gehen mit allem; ein MIDI-Regler oder eine Achse schaltet, sobald die
+Mitte überschritten wird (praktisch für MIDI-Fußschalter). Joysticks und Gamepads werden erst nach dem ersten
+Tastendruck am Gerät erkannt – vor dem Lernen einmal eine Taste drücken. Beim Tippen in Eingabefeldern wirken
+Tastenkombinationen nicht; *Alt+Enter* bleibt das Vollbild. Eine Zuordnung gilt für den Effekt in der Kette; fehlt er
+nach einem Presetwechsel, ruht sie, bis er wieder da ist. ✕ entfernt eine Zuordnung. Beim Presetwechsel erscheint
+kurz der Name des Presets.
 
 **VST3-Plugins** (z. B. Guitar Rig, Effekte von Native Instruments oder anderen Herstellern):
 
@@ -428,7 +499,7 @@ Erkennungsfehler melden: *Diagnose-Aufnahme* einschalten, den Fehler nachspielen
 Diagnose-Aufnahmen liegen unter `Dokumente\Fretboard Trainer\Diagnose`.
 
 **Versionen** haben die Form **VV.BB.II**: VV = öffentliche Versionen, BB = Beta-Versionen, II = interne Versionen.
-00.00.06 ist die sechste interne Version. Die Version steht oben rechts in der App.
+00.00.07 ist die siebte interne Version. Die Version steht oben rechts in der App.
 
 **Vollbild**: *Alt+Enter* oder der Knopf ⛶ oben rechts schaltet auf Vollbild ohne Fensterleiste und wieder zurück. Im
 Vollbild und bei maximiertem Fenster nutzt die App die ganze Breite – die Noten zeigen dann mehr Takte je Zeile.

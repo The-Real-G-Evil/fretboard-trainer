@@ -2,13 +2,14 @@
 // Simuliert Geraeteliste, Einstellungen, Pegel, Tonhoehe und Noten.
 
 import type { JuceBackend } from "./juce";
-import { DEFAULT_EFFECTS } from "./effects/effects";
+import { defaultChain, normalizeChain } from "./effects/effects";
 
 export function createMockBackend(): JuceBackend {
   const listeners = new Map<string, Map<number, (p: any) => void>>();
   let nextId = 0;
   let mockExpected: number[] = [];
-  const mockEffects: Record<string, unknown> = { ...DEFAULT_EFFECTS };
+  // erst beim ersten Abruf anlegen: effects.ts importiert die API, die diese Attrappe beim Laden erzeugt
+  let mockEffects: { chain: ReturnType<typeof defaultChain> } | null = null;
   const mockAvailable = [
     { id: "vst3-amp", name: "Beispiel Amp", vendor: "Vorschau", category: "Fx|Distortion" },
     { id: "vst3-delay", name: "Beispiel Delay", vendor: "Vorschau", category: "Fx|Delay" },
@@ -66,11 +67,15 @@ export function createMockBackend(): JuceBackend {
 
   let mockRun = 0;
   let mockPendingDevice = "";
-  if (typeof window !== "undefined")
+  let mockMidi = "";
+  if (typeof window !== "undefined") {
+    (window as any).__mockMidi = (type: string, number: number, value = 127, channel = 1) =>
+      mockMidi && emit("midiIn", { type, channel, number, value });
     (window as any).__mockPlug = (device: string) => {
       mockPendingDevice = device;
       emit("audioDevice", { state: "deviceDetected", device, firstUse: true });
     };
+  }
   let recordingSince = 0;
   const song = {
     data: null as null | { ppq: number; tempo: [number, number][]; events: [number, number, number, number][]; halts: number[] },
@@ -149,7 +154,7 @@ export function createMockBackend(): JuceBackend {
     dismissNewDevice: () => void (mockPendingDevice = ""),
     setMonitoring: (on, volumeDb) => void (state.monitoring = { on, volumeDb }),
     setNoiseGate: (p) => void (state.noiseGate = { ...state.noiseGate, ...p }),
-    getEffects: () => ({ ...mockEffects }),
+    getEffects: () => structuredClone((mockEffects ??= { chain: defaultChain() })),
     // Vorschau: zwei erfundene Plugins, Suche dauert eine Sekunde
     getPlugins: () => mockPlugins(),
     scanPlugins: () => {
@@ -175,7 +180,26 @@ export function createMockBackend(): JuceBackend {
     },
     setPluginEnabled: (slot, on) => ((mockRack[slot].enabled = on), mockPlugins()),
     openPluginEditor: () => mockPlugins(),
-    setEffects: (p) => Object.assign(mockEffects, p),
+    setEffects: (fx) => (mockEffects = { chain: normalizeChain(fx) }),
+    setEffectParam: (id, key, value) => {
+      const slot = mockEffects?.chain.find((s) => s.id === id);
+      if (slot && key in slot.params) slot.params[key] = value;
+      return !!slot;
+    },
+    setEffectOn: (id, on) => {
+      const slot = mockEffects?.chain.find((s) => s.id === id);
+      if (slot) slot.on = on;
+      return !!slot;
+    },
+    // Vorschau: window.__mockMidi("cc", 11, 64) simuliert eine MIDI-Nachricht
+    getMidiInputs: () => ({ devices: [{ id: "vorschau-midi", name: "Vorschau-MIDI-Controller" }], current: mockMidi }),
+    setMidiInput: (id) => ((mockMidi = id), { devices: [{ id: "vorschau-midi", name: "Vorschau-MIDI-Controller" }], current: mockMidi }),
+    // Vorschau: ein eigenes Gerät als Beispiel
+    getEffectDevices: () => ({ folder: "Z:/Vorschau/Effektgeraete", devices: [
+      { file: "blauer-chor.json", manifest: { format: 1, id: "blauer-chor", name: "Blauer Chor", model: "chorus", color: "#3a7bd5",
+        description: "Beispiel für ein eigenes Gerät: Chorus mit zwei Reglern.",
+        controls: [{ param: "rateHz", label: "Rate", max: 2 }, { param: "depthMs", label: "Depth", default: 4 }], fixed: { mix: 0.5 } } },
+    ] }),
     setDetectionConfig: (c) => {
       state.detection = { ...state.detection, ...c };
       profiles[state.instrument] = { minHz: state.detection.minHz, maxHz: state.detection.maxHz };

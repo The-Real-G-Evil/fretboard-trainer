@@ -5,7 +5,7 @@
 ; Einstellungen, Statistik und Aufnahmen (%APPDATA%\FretboardTrainer) bleiben bei der Deinstallation erhalten.
 
 #ifndef AppVersion
-  #define AppVersion "00.00.06"
+  #define AppVersion "00.00.07"
 #endif
 #ifndef SourceDir
   #define SourceDir ".."
@@ -27,7 +27,7 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher={#AppName}
-VersionInfoVersion=0.0.6.0
+VersionInfoVersion=0.0.7.0
 VersionInfoTextVersion={#AppVersion}
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
@@ -69,6 +69,7 @@ Source: "{#SourceDir}\build\FretboardTrainer_artefacts\Release\{#AppExe}"; DestD
 Source: "{#DocsFile}"; DestDir: "{app}"; DestName: "Anleitung.html"; Flags: ignoreversion
 Source: "{#SourceDir}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "{#SourceDir}\MODULE.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\EFFEKTGERAETE.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"

@@ -44,8 +44,16 @@ class Settings;
       getUiSettings()                      -> { <schluessel>: <wert>, ... }  Einstellungen der Oberflaeche
       setUiSetting(key, value)             value = null entfernt den Eintrag
 
-      getEffects()                         -> { compressorOn, compThresholdDb, ..., reverbMix }  Effektkette
-      setEffects(teilweise Werte)          -> vollstaendige, begrenzte Werte; wirkt sofort, wird gespeichert.
+      getEffects()                         -> { chain: [ { id, type, on, params: { name: Wert } } ] }  Effektkette
+                                              (type: compressor | overdrive | distortion | fuzz | eq | chorus | delay | reverb)
+      setEffects({ chain })                -> begrenzte Kette (hoechstens 16 Module); wirkt sofort, wird gespeichert.
+                                              Ein Modul kann ein Feld device tragen (Effektgeraet, nur fuer die Oberflaeche).
+      setEffectParam(id, key, value)       -> bool  ein Reglerwert eines Moduls (schnell: MIDI, Joystick; wird gespeichert)
+      setEffectOn(id, on)                  -> bool  Modul an/aus
+      getMidiInputs()                      -> { devices: [ { id, name } ], current }  MIDI-Eingaenge zur Steuerung
+      setMidiInput(id | "")                -> wie getMidiInputs (+ error); Einstellung "midi.input"; "" = aus
+      getEffectDevices()                   -> { folder, devices: [ { file, manifest } | { file, error } ] }
+                                              eigene Effektgeraete (*.json) aus Dokumente/Fretboard Trainer/Effektgeraete
                                               Nur das Mithoeren klingt anders, die Erkennung bleibt trocken.
       Kurse (Module):
       getModules()                         -> { folders: [{ path, exists, builtin }], modules: [{ path, folder, manifest } |
@@ -141,6 +149,7 @@ class Settings;
       setDetectionTuning(tuning | null)    -> { takes } (null = Standardwerte; Aufnahmen neu bewertet)
 
     Kern -> UI (Events, siehe MainComponent):
+      midiIn { type: "cc" | "note" | "pc", channel, number, value }  MIDI-Eingang (Regler, Note an, Programmwechsel)
       level { rmsDb, peakDb, gateOpen }              ca. 30 Hz
       pitch { hz, midi, cents, confidence }          ca. 30 Hz (hz = 0, midi = -1: kein Ton)
       note  { midi, cents, timeMs, onsetType, corrected, levelDb, riseDb }   sobald erkannt; onsetType "pick" | "legato";
@@ -166,6 +175,7 @@ public:
     using EventSink = std::function<void (const juce::Identifier&, const juce::var&)>;
 
     Bridge (AudioEngine& engine, AnalysisWorker& analysis, Settings& settings, PluginRack& plugins);
+    ~Bridge() override;
 
     juce::WebBrowserComponent::Options registerFunctions (juce::WebBrowserComponent::Options options);
 
@@ -194,6 +204,16 @@ private:
     juce::var describePlugins() const;
     juce::var describeModules();
     static juce::File defaultModuleDirectory();
+    static juce::File effectDeviceDirectory();
+    juce::var describeMidiInputs() const;
+    juce::String openMidiInput (const juce::String& id);
+
+    /** MIDI-Eingang zur Steuerung (Effekte, Presets): meldet Regler, Noten und Programmwechsel an die Oberflaeche. */
+    class MidiListener;
+    std::unique_ptr<MidiListener> midiListener;
+    std::unique_ptr<juce::MidiInput> midiInput;
+    std::shared_ptr<bool> lifetime = std::make_shared<bool> (true); ///< fuer verzoegerte Aufrufe aus dem MIDI-Thread
+    juce::var describeEffectDevices();
     juce::File recordingDirectory();
     void stopCapture (std::function<void (juce::var)> done);
     void withStats (const juce::WebBrowserComponent::NativeFunctionCompletion& done, const std::function<juce::var()>& work);

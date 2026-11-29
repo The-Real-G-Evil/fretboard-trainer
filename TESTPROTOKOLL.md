@@ -1,6 +1,6 @@
 # Testprotokoll Fretboard Trainer
 
-Stand: Version **00.00.06** (Phasen 1–9, mit ASIO). Getestet wird die mit dem Installer installierte App.
+Stand: Version **00.00.07** (Phasen 1–9, mit ASIO). Getestet wird die mit dem Installer installierte App.
 
 ## So wird das Protokoll benutzt
 
@@ -31,11 +31,11 @@ Stand: Version **00.00.06** (Phasen 1–9, mit ASIO). Getestet wird die mit dem 
 ## 0. Installation
 
 ### T-0.1 Installieren (A)
-1. `FretboardTrainer-00.00.06-Setup.exe` starten (SmartScreen-Hinweis: *Weitere Informationen* → *Trotzdem ausführen*).
+1. `FretboardTrainer-00.00.07-Setup.exe` starten (SmartScreen-Hinweis: *Weitere Informationen* → *Trotzdem ausführen*).
 2. Assistent durchlaufen, Desktop-Verknüpfung anhaken, am Ende *Fretboard Trainer starten*.
 
 Erwartet: Installation ohne Administratorrechte; Startmenü-Einträge *Fretboard Trainer* und *Anleitung*; App startet,
-oben rechts steht **v00.00.06**.
+oben rechts steht **v00.00.07**.
 
 - [ ] OK  [ ] Fehler  [ ] n. g. — Notiz:
 
@@ -55,7 +55,7 @@ Erwartet: Einstellungen und Statistik aus `%APPDATA%\FretboardTrainer` werden we
 - [ ] OK  [ ] Fehler  [ ] n. g. — Notiz:
 
 ### T-0.4 macOS (B)
-1. `FretboardTrainer-00.00.06-macos.dmg` öffnen, *Fretboard Trainer* auf *Programme* ziehen.
+1. `FretboardTrainer-00.00.07-macos.dmg` öffnen, *Fretboard Trainer* auf *Programme* ziehen.
 2. Erster Start per Rechtsklick → *Öffnen* (ab macOS 15: *Datenschutz & Sicherheit → Trotzdem öffnen*).
 3. Mikrofon-Zugriff erlauben, unter *Audio & Erkennung* das Audio-Interface (CoreAudio) wählen und spielen.
 4. Eine Aufnahme als MP3 erstellen.
@@ -66,7 +66,7 @@ Erlaubnis kommt das Signal an und Töne werden erkannt; die MP3-Datei lässt sic
 - [ ] OK  [ ] Fehler  [ ] n. g. — Notiz:
 
 ### T-0.5 Linux (B)
-1. `sudo apt install ./FretboardTrainer-00.00.06-linux-amd64.deb`.
+1. `sudo apt install ./FretboardTrainer-00.00.07-linux-amd64.deb`.
 2. Über das Startmenü und im Terminal mit `fretboard-trainer` starten.
 3. Unter *Audio & Erkennung* ALSA bzw. JACK wählen, spielen, eine Aufnahme als MP3 erstellen.
 
@@ -505,6 +505,70 @@ erscheint kein Hinweis und keine Fehlermeldung.
    bzw. *Bass clean*, *Bass Drive* (Bass) wählen und spielen.
 
 Erwartet: jedes Preset klingt deutlich anders und brauchbar; kein Knacken beim Umschalten; keine hörbare zusätzliche Verzögerung.
+
+- [ ] OK  [ ] Fehler  [ ] n. g. — Notiz:
+
+### T-9.1a Signalweg und Zusammenstellen (A)
+1. Seite *Effekte*: Fenster normal, dann maximiert, dann Vollbild (Alt+Enter); mit Strg+Mausrad zoomen.
+2. Über *+ Effekt hinzufügen* einen Fuzz und einen zweiten Delay hinzufügen; einen Effekt mit ✕ entfernen.
+3. Einen Effekt am Griff ⠿ an eine andere Stelle ziehen, einen weiteren mit ◀ ▶ verschieben; App neu starten.
+
+Erwartet: Linie vom Instrument (Gitarre bzw. Bass) durch alle Effekte zum Lautsprecher, bei mehreren Zeilen als
+Schlange mit Wenden außen am Rand; bei jeder Größe und Zoomstufe sind alle Schieberegler sichtbar und gut zu bedienen;
+hinzugefügte, entfernte und verschobene Effekte wirken sofort hörbar in der neuen Reihenfolge (z. B. Verzerrung vor
+bzw. nach dem Delay); eine laufende Delay-Fahne bricht beim Verschieben nicht ab; nach dem Neustart ist die Kette
+unverändert; frühere eigene Presets lassen sich weiter laden.
+
+- [ ] OK  [ ] Fehler  [ ] n. g. — Notiz:
+
+### T-9.1b Neue Effekte und Geräte (A)
+1. Grundmodule *Phaser*, *Flanger*, *Octaver*, *Wah-Wah* und *Feedback* hinzufügen und einzeln spielen; beim Wah *Pedal* von 0 bis
+   100 % fahren, dann *Auto* hochdrehen und unterschiedlich fest anschlagen; beim Octaver einzelne tiefe Töne spielen.
+2. Overdrive, Distortion und Fuzz nacheinander mit gleichem Gain vergleichen.
+3. Aus der Bibliothek einige Geräte hinzufügen (z. B. *Grüner Mittenschieber*, *Bass-Unterbau*, *Oranger Wirbel*).
+4. *Ordner öffnen*, dort eine Gerätedatei nach `EFFEKTGERAETE.md` anlegen (auch eine absichtlich fehlerhafte),
+   *Neu einlesen*; Kette als Preset speichern, App neu starten, Gerätedatei löschen, neu einlesen.
+
+Erwartet: Phaser wirbelt, Flanger klingt nach Düsenjet, Octaver liefert saubere tiefe Oktaven (bei Akkorden ungenau),
+Wah öffnet von dunkel nach hell, Auto-Wah folgt dem Anschlag; beim Feedback ist erst der Anschlag zu hören, beim
+Abklingen schwingt sich der eingestellte Oberton auf (näher = stärker und schneller), Abdämpfen beendet es sofort; die drei Verzerrer klingen deutlich verschieden
+(Overdrive mit sauberen Tiefen, Distortion rau mit Filter, Fuzz dick mit Mittensenke); Geräte erscheinen mit Name,
+Farbrand und nur ihren Reglern; das eigene Gerät erscheint unter *Geräte*, die fehlerhafte Datei unter *Hinweise zu
+Gerätedateien*; nach dem Neustart ist die Kette mit den Geräten unverändert; ist die Gerätedatei gelöscht, zeigt die
+Karte „Gerät nicht gefunden“ und alle Regler des Grundmoduls, der Klang bleibt.
+
+- [ ] OK  [ ] Fehler  [ ] n. g. — Notiz:
+
+### T-9.1d Pedalschaltungen (A)
+1. *Effekte* → *+* → unter *Pedalschaltungen (bauteilgenau)* je ein Pedal aus Overdrive, Distortion und Fuzz einsetzen,
+   einzeln einschalten und spielen; alle Regler ganz durchfahren.
+2. Drei Pedale gleichzeitig einschalten und eine Minute spielen; dabei den Taktausgleich bzw. Aussetzer beobachten.
+3. Aus *Modulation*, *Dynamik* und *Delay & Hall* je ein Pedal einsetzen: Phaser/Tremolo (Speed durchfahren),
+   Kompressor (leise und laut spielen), Noisegate (einige Sekunden warten, dann Saiten ruhen lassen), Echo (Delay ganz
+   auf, Feedback hoch), Hall (Decay ganz auf).
+
+Erwartet: jedes Pedal klingt eigenständig (Overdrive weich und mittig, Distortion rau, Fuzz dick), Regler wirken ohne
+Knacken; kein Pfeifen, kein Gleichspannungs-Plopp nach dem Einsetzen; drei Pedale laufen ohne Aussetzer. Phaser und
+Tremolo schwingen hörbar, schneller mit Speed; der Kompressor gleicht laut und leise an; das Noisegate schließt in
+der Stille und öffnet beim Anschlag; das Echo kommt nach bis zu gut einer halben Sekunde und klingt dabei dunkler;
+der Hall klingt mit Decay deutlich länger.
+
+- [ ] OK  [ ] Fehler  [ ] n. g. — Notiz:
+
+### T-9.1c Steuerung mit MIDI, Joystick und Tasten (B)
+1. *Effekte* → *Steuerung*: MIDI-Eingang wählen. Ziel *Wah-Wah: Pedal* (Wah vorher hinzufügen), *Lernen*, am
+   MIDI-Controller einen Regler drehen; Regler ganz durchfahren, dann *umgekehrt* anhaken.
+2. Ziel *Wah-Wah: An/Aus*, *Lernen*, Fußschalter bzw. Taste am Controller drücken; mehrmals schalten.
+3. Ziel *Nächstes Preset*, *Lernen*, Strg+→ drücken; auf die Seite *Üben* wechseln und Strg+→ mehrmals drücken.
+4. Joystick oder Gamepad anstecken, einmal eine Taste drücken; Ziel *Wah-Wah: Pedal*, *Lernen*, eine Achse bzw. den
+   Abzug bewegen und spielen. Ziel *Voriges Preset* auf eine Gamepad-Taste legen.
+5. App neu starten; Zuordnungen und MIDI-Eingang prüfen. Eine Zuordnung mit ✕ entfernen. *Lernen* mit *Esc* abbrechen.
+
+Erwartet: der Schieberegler auf der Karte folgt dem Controller bzw. der Achse ohne Ruckeln, der Klang ohne Knackser;
+*umgekehrt* dreht die Richtung um; der Schalter schaltet bei jedem Druck einmal um; Presets wechseln auch auf anderen
+Seiten, ihr Name erscheint kurz unten; in einem Eingabefeld (z. B. Presetname) löst Strg+→ nichts aus; nach dem
+Neustart ist alles wie vorher; fehlt ein Effekt nach einem Presetwechsel, zeigt die Zuordnung „Modul fehlt in der
+aktuellen Kette“ und wirkt wieder, sobald er zurück ist.
 
 - [ ] OK  [ ] Fehler  [ ] n. g. — Notiz:
 

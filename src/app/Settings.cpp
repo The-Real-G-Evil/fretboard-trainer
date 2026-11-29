@@ -110,67 +110,113 @@ void Settings::setMonitoring (bool on, float volumeDb)
 
 namespace
 {
-    // Felder der Effektparameter mit ihren Namen im JSON
-    struct FloatField { const char* name; float EffectParameters::* member; };
-    struct BoolField { const char* name; bool EffectParameters::* member; };
+    /** Startkette: die sechs klassischen Module, alle aus (wie vor der frei zusammenstellbaren Kette). */
+    EffectChainConfig defaultEffectChain()
+    {
+        EffectChainConfig c;
+        for (auto t : { EffectType::compressor, EffectType::overdrive, EffectType::eq, EffectType::chorus,
+                        EffectType::delay, EffectType::reverb })
+            c.push_back (EffectSlot::withDefaults (t, std::string (specFor (t).id) + "-1"));
+        return c;
+    }
 
-    constexpr FloatField effectFloats[] = {
-        { "compThresholdDb", &EffectParameters::compThresholdDb }, { "compRatio", &EffectParameters::compRatio },
-        { "compAttackMs", &EffectParameters::compAttackMs }, { "compReleaseMs", &EffectParameters::compReleaseMs },
-        { "compMakeupDb", &EffectParameters::compMakeupDb },
-        { "driveDb", &EffectParameters::driveDb }, { "driveTone", &EffectParameters::driveTone },
-        { "driveLevelDb", &EffectParameters::driveLevelDb }, { "driveBlend", &EffectParameters::driveBlend },
-        { "eqBassDb", &EffectParameters::eqBassDb }, { "eqMidDb", &EffectParameters::eqMidDb },
-        { "eqMidHz", &EffectParameters::eqMidHz }, { "eqTrebleDb", &EffectParameters::eqTrebleDb },
-        { "chorusRateHz", &EffectParameters::chorusRateHz }, { "chorusDepthMs", &EffectParameters::chorusDepthMs },
-        { "chorusMix", &EffectParameters::chorusMix },
-        { "delayMs", &EffectParameters::delayMs }, { "delayFeedback", &EffectParameters::delayFeedback },
-        { "delayMix", &EffectParameters::delayMix },
-        { "reverbSize", &EffectParameters::reverbSize }, { "reverbDamping", &EffectParameters::reverbDamping },
-        { "reverbMix", &EffectParameters::reverbMix },
-    };
-    constexpr BoolField effectBools[] = {
-        { "compressorOn", &EffectParameters::compressorOn }, { "driveOn", &EffectParameters::driveOn },
-        { "eqOn", &EffectParameters::eqOn }, { "chorusOn", &EffectParameters::chorusOn },
-        { "delayOn", &EffectParameters::delayOn }, { "reverbOn", &EffectParameters::reverbOn },
-    };
+    /** Altes Format (feste Kette mit compressorOn, driveMode, ... bis Version 00.00.05) in Module umsetzen. */
+    EffectChainConfig chainFromLegacy (const juce::var& v)
+    {
+        const auto f = [&v] (const char* name, float def) { return static_cast<float> (static_cast<double> (v.getProperty (name, def))); };
+        const auto on = [&v] (const char* name) { return static_cast<bool> (v.getProperty (name, false)); };
+        const auto mode = juce::jlimit (0, 2, static_cast<int> (v.getProperty ("driveMode", 0)));
+        const auto driveType = mode == 1 ? EffectType::distortion : mode == 2 ? EffectType::fuzz : EffectType::overdrive;
+
+        const auto slot = [] (EffectType t, bool isOn, std::initializer_list<float> values)
+        {
+            auto s = EffectSlot::withDefaults (t, std::string (specFor (t).id) + "-1");
+            s.on = isOn;
+            size_t i = 0;
+            for (auto x : values)
+                s.values[i++] = x;
+            return s.clamped();
+        };
+        return {
+            slot (EffectType::compressor, on ("compressorOn"), { f ("compThresholdDb", -24), f ("compRatio", 4), f ("compAttackMs", 5),
+                                                                 f ("compReleaseMs", 150), f ("compMakeupDb", 6) }),
+            slot (driveType, on ("driveOn"), { f ("driveDb", 18), f ("driveTone", 0.5f), f ("driveLevelDb", -6), f ("driveBlend", 0) }),
+            slot (EffectType::eq, on ("eqOn"), { f ("eqBassDb", 0), f ("eqMidDb", 0), f ("eqMidHz", 800), f ("eqTrebleDb", 0) }),
+            slot (EffectType::chorus, on ("chorusOn"), { f ("chorusRateHz", 0.8f), f ("chorusDepthMs", 3), f ("chorusMix", 0.5f) }),
+            slot (EffectType::delay, on ("delayOn"), { f ("delayMs", 350), f ("delayFeedback", 0.35f), f ("delayMix", 0.3f) }),
+            slot (EffectType::reverb, on ("reverbOn"), { f ("reverbSize", 0.6f), f ("reverbDamping", 0.4f), f ("reverbMix", 0.25f) }),
+        };
+    }
 }
 
-juce::var effectsToVar (const EffectParameters& p)
+juce::var effectsToVar (const EffectChainConfig& chain)
 {
-    auto* o = new juce::DynamicObject();
-    for (const auto& f : effectFloats)
-        o->setProperty (f.name, p.*(f.member));
-    for (const auto& f : effectBools)
-        o->setProperty (f.name, p.*(f.member));
-    o->setProperty ("driveMode", p.driveMode);
-    return juce::var (o);
+    juce::Array<juce::var> slots;
+    for (const auto& slot : chain)
+    {
+        const auto& spec = specFor (slot.type);
+        auto* params = new juce::DynamicObject();
+        for (int i = 0; i < spec.numParams; ++i)
+            params->setProperty (spec.params[static_cast<size_t> (i)].name, slot.values[static_cast<size_t> (i)]);
+        auto* o = new juce::DynamicObject();
+        o->setProperty ("id", juce::String (slot.id));
+        if (! slot.device.empty())
+            o->setProperty ("device", juce::String (slot.device));
+        if (! slot.circuit.empty())
+            o->setProperty ("circuit", juce::String (slot.circuit));
+        o->setProperty ("type", spec.id);
+        o->setProperty ("on", slot.on);
+        o->setProperty ("params", juce::var (params));
+        slots.add (juce::var (o));
+    }
+    auto* root = new juce::DynamicObject();
+    root->setProperty ("chain", slots);
+    return juce::var (root);
 }
 
-EffectParameters effectsFromVar (const juce::var& v, const EffectParameters& fallback)
+EffectChainConfig effectsFromVar (const juce::var& v)
 {
-    auto p = fallback;
     if (! v.isObject())
-        return p;
-    for (const auto& f : effectFloats)
-        if (v.hasProperty (f.name))
-            p.*(f.member) = static_cast<float> (v.getProperty (f.name, 0.0));
-    for (const auto& f : effectBools)
-        if (v.hasProperty (f.name))
-            p.*(f.member) = static_cast<bool> (v.getProperty (f.name, false));
-    if (v.hasProperty ("driveMode"))
-        p.driveMode = static_cast<int> (v.getProperty ("driveMode", 0));
-    return p.clamped();
+        return defaultEffectChain();
+    const auto* slots = v.getProperty ("chain", {}).getArray();
+    if (slots == nullptr)
+        return v.hasProperty ("compressorOn") || v.hasProperty ("driveOn") ? chainFromLegacy (v) : defaultEffectChain();
+
+    EffectChainConfig chain;
+    for (const auto& s : *slots)
+    {
+        const auto type = effectTypeFromId (s.getProperty ("type", {}).toString().toStdString());
+        // Kennung: nur einfache Zeichen, begrenzte Laenge (kommt aus der Oberflaeche bzw. Presets)
+        const auto id = s.getProperty ("id", {}).toString().retainCharacters ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_").substring (0, 40);
+        if (! type || id.isEmpty() || static_cast<int> (chain.size()) >= maxEffectSlots)
+            continue;
+        auto slot = EffectSlot::withDefaults (*type, id.toStdString());
+        slot.device = s.getProperty ("device", {}).toString()
+                          .retainCharacters ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_:.").substring (0, 80).toStdString();
+        slot.circuit = s.getProperty ("circuit", {}).toString()
+                           .retainCharacters ("abcdefghijklmnopqrstuvwxyz0123456789-").substring (0, 40).toStdString();
+        slot.on = static_cast<bool> (s.getProperty ("on", false));
+        const auto params = s.getProperty ("params", {});
+        const auto& spec = specFor (*type);
+        for (int i = 0; i < spec.numParams; ++i)
+        {
+            const auto* name = spec.params[static_cast<size_t> (i)].name;
+            if (params.hasProperty (name))
+                slot.values[static_cast<size_t> (i)] = static_cast<float> (static_cast<double> (params.getProperty (name, 0.0)));
+        }
+        chain.push_back (slot.clamped());
+    }
+    return chain;
 }
 
-EffectParameters Settings::getEffects() const
+EffectChainConfig Settings::getEffects() const
 {
     return effectsFromVar (juce::JSON::fromString (props.getValue ("effects")));
 }
 
-void Settings::setEffects (const EffectParameters& p)
+void Settings::setEffects (const EffectChainConfig& chain)
 {
-    props.setValue ("effects", juce::JSON::toString (effectsToVar (p), true));
+    props.setValue ("effects", juce::JSON::toString (effectsToVar (chain), true));
 }
 
 NoiseGate::Parameters Settings::getNoiseGate() const

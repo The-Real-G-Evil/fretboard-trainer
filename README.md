@@ -4,9 +4,9 @@ Desktop-Anwendung zum Trainieren des Notenlesens auf Saiteninstrumenten. Das Ins
 
 Die vollständige Spezifikation steht in [SPEC.md](SPEC.md).
 
-**Stand:** Version **00.00.06** (sechste interne Version, mit ASIO®) – alle Phasen 1–9 der SPEC umgesetzt: Audio, Tonerkennung, Stimmgerät, Kalibrierung, Üben (Zufall, Tonleitern, Lieder), getaktete Modi, Statistik, Akkorde und Hammer-on/Pull-off, Song-Modus mit Wiedergabe, Spielmodus Rhythmus, Aufnahme mit Nachanalyse und Review, Effekte und VST3-Plugins, Aufnahme als Audio-, Guitar-Pro- und MIDI-Ausgabe; läuft unter Windows, Linux und macOS.
+**Stand:** Version **00.00.07** (siebte interne Version, mit ASIO® und bauteilgenauen Pedalschaltungen) – alle Phasen 1–9 der SPEC umgesetzt: Audio, Tonerkennung, Stimmgerät, Kalibrierung, Üben (Zufall, Tonleitern, Lieder), getaktete Modi, Statistik, Akkorde und Hammer-on/Pull-off, Song-Modus mit Wiedergabe, Spielmodus Rhythmus, Aufnahme mit Nachanalyse und Review, Effekte und VST3-Plugins, Aufnahme als Audio-, Guitar-Pro- und MIDI-Ausgabe; läuft unter Windows, Linux und macOS.
 
-Für Anwender: [ANLEITUNG.md](ANLEITUNG.md). Kurse erstellen: [MODULE.md](MODULE.md). Zum Testen: [TESTPROTOKOLL.md](TESTPROTOKOLL.md).
+Für Anwender: [ANLEITUNG.md](ANLEITUNG.md). Kurse erstellen: [MODULE.md](MODULE.md). Effektgeräte erstellen: [EFFEKTGERAETE.md](EFFEKTGERAETE.md). Zum Testen: [TESTPROTOKOLL.md](TESTPROTOKOLL.md).
 
 **Kurse (Module):** Seite *Kurse* – Übungsreihen aus Ordnern (Standard `Dokumente\Fretboard Trainer\Module`, weitere
 Ordner frei hinzufügbar). Ein Kurs ist ein Ordner mit `module.json` und Übungsdateien (Guitar Pro oder alphaTex);
@@ -233,13 +233,38 @@ Der Zielton zählt auch leise (außer er ist erst durch die Korrektur anhand des
 
 ## Effekte (Phase 9)
 
-Seite *Effekte*: eine Effektkette für das Mithören in fester Reihenfolge – **Kompressor** (Schwelle,
-Verhältnis, Attack, Release, Aufholen) → **Verzerrung** (Overdrive weich, Distortion asymmetrisch, Fuzz hart;
-Gain, Ton, Pegel, Clean-Anteil für den Bass) → **Equalizer** (Bässe 100 Hz, Mitten mit einstellbarer
-Frequenz, Höhen 3 kHz) → **Chorus** (stereo) → **Delay** → **Hall** (stereo, Freeverb). Jeder Effekt lässt
-sich einzeln schalten; Umschalten blendet weich, Delay und Hall klingen nach dem Ausschalten aus. Kein Effekt
-fügt Latenz hinzu. Eingebaute Presets (Trocken, Clean mit Hall, Crunch, Lead, Ambient, Bass clean, Bass Drive)
-und eigene Presets unter einem Namen; die aktuelle Einstellung bleibt nach dem Neustart erhalten.
+Seite *Effekte*: eine frei zusammenstellbare Effektkette für das Mithören, dargestellt als Signalweg
+(Instrument → Effekte → Lautsprecher, als Schlangenlinie über mehrere Zeilen). Module: **Kompressor**,
+**Overdrive**, **Distortion**, **Fuzz** (eigene Klangcharaktere), **Equalizer**, **Chorus**, **Delay**, **Hall**,
+**Phaser**, **Flanger**, **Octaver**, **Wah-Wah** (Pedal oder Auto-Wah) und **Feedback** (Rückkopplung wie vor dem
+Verstärker: Abstand, Stärke, Oberton; Tonhöhe per YIN). Jedes Modul kann mehrfach vorkommen (höchstens 16), lässt
+sich schalten, verschieben (Ziehen oder ◀ ▶) und entfernen; Umschalten blendet weich, Delay und Hall klingen aus.
+Kein Effekt fügt Latenz hinzu. Die Kette wird im Message-Thread gebaut und im Audio-Thread nur eingehängt;
+bleibende Module behalten ihren Zustand (`src/audio/Effects.*`).
+
+**Effektgeräte**: ein Grundmodul mit eigenem Namen, eigener Farbe und eigenen Reglern (Bereiche, feste Werte).
+Eingebaute Geräte stehen in `ui/src/effects/devices.ts`; eigene liegen als JSON in
+`Dokumente/Fretboard Trainer/Effektgeraete` (Format: [EFFEKTGERAETE.md](EFFEKTGERAETE.md)).
+Eingebaute Presets (Trocken, Clean mit Hall, Crunch, Lead, Ambient, Bass clean, Bass Drive) und eigene Presets
+unter einem Namen; die aktuelle Kette bleibt nach dem Neustart erhalten.
+
+**Pedalschaltungen (bauteilgenau)**: Effektgeräte, die eine echte Pedalschaltung in Echtzeit nachrechnen
+(`src/audio/Circuit.*`): Netzliste (Widerstände, Kondensatoren, Potis, Spannungsquellen, Dioden, Zenerdioden, Bipolar-,
+Darlington-, JFET- und MOSFET-Transistoren, CMOS-Inverter, Spulen als Gyrator, Operationsverstärker als
+Makromodell mit Slew-Rate und Begrenzung, Steilheitsverstärker (OTA), Vactrol mit träger Lichtantwort sowie als
+Verhaltensmodell der Echo-Chip PT2399 (Verzögerung aus dem Strom am VCO-Anschluss, Datenblattformel) und ein
+Hallmodul (Freeverb) – deren Ausgänge sind Quellen, die je Sample neu gesetzt werden) → nichtlineares
+Zustandsraummodell nach der Knoten-DK-Methode (Trapezregel), Newton-Verfahren mit Sperrschicht-Schrittbegrenzung;
+das nichtlineare System wird in starke Zusammenhangskomponenten zerlegt und Stufe für Stufe gelöst. Potis ändern nur
+Leitwerte (Matrizen ohne Speicheranforderung neu berechnet); Reglerbewegungen werden geglättet (Schritte alle 16
+Samples, ganzer Weg in 100 ms, an den Anschlägen langsamer). 1- bis 4-fache Überabtastung, 5-Hz-Hochpass am Ausgang.
+Die Netzlisten stehen in `src/audio/CircuitLibrary.cpp`, die Geräte (Namen, Regler) in `ui/src/effects/devices.ts`.
+
+**Steuerung**: Regler, Ein/Aus und Presets (bestimmtes, nächstes, voriges) lassen sich MIDI-Reglern, -Noten und
+-Programmwechseln, Joystick-/Gamepad-Achsen und -Tasten sowie Tastenkombinationen zuordnen (*Lernen*); wirkt auf
+jeder Seite. Der Kern öffnet den gewählten MIDI-Eingang (Event `midiIn`), Gamepads liest die Oberfläche über die
+Gamepad-API; einzelne Reglerwerte gehen ohne Neuaufbau der Kette an den Kern (`setEffectParam`, `setEffectOn`).
+Zuordnungen: Oberflächen-Einstellung `effects.controls` (`ui/src/effects/controls.ts`).
 
 Die Effekte wirken **nur auf das Mithören**: Tonerkennung, Aufnahme und Nachanalyse bekommen weiterhin das
 unbearbeitete Eingangssignal, Liedwiedergabe und Metronom bleiben unverändert.

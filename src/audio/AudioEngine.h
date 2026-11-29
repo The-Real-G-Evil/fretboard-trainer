@@ -105,7 +105,11 @@ public:
     void setMonitoring (bool on, float volumeDb) noexcept;
     void setNoiseGate (const NoiseGate::Parameters& p) noexcept;
     /** Effektkette des Mithoerens (UI-Thread). Die Erkennung bleibt trocken. */
-    void setEffects (const EffectParameters& p);
+    void setEffects (const EffectChainConfig& config);
+    /** Message-Thread: einzelner Reglerwert bzw. An/Aus eines Moduls (siehe EffectChain::setParam). */
+    bool setEffectParam (const std::string& id, int index, float value) { return effects.setParam (id, index, value); }
+    bool setEffectOn (const std::string& id, bool on) { return effects.setOn (id, on); }
+    const EffectChainConfig& getEffects() const noexcept { return effects.getConfig(); }
     /** Einschub nach den eigenen Effekten (Plugins), nullptr = keiner. Message-Thread; kehrt erst
         zurueck, wenn der Audio-Thread den bisherigen Einschub nicht mehr benutzt. */
     void setInsert (AudioInsert* insert);
@@ -160,7 +164,6 @@ private:
 
     void applyPendingGateParameters() noexcept;
     void applyPendingMetronome() noexcept;
-    void applyPendingEffects() noexcept;
 
     juce::AudioDeviceManager deviceManager;
 
@@ -186,11 +189,8 @@ private:
     SongPlayer songPlayer;
     ClipPlayer clipPlayer; // Review: Ausschnitte der Aufnahme anhoeren
 
-    // Effekte: Parameter per SpinLock uebergeben (der Audio-Thread versucht nur, wartet nie)
+    // Effekte: Zusammenstellung und Reglerwerte kommen lock-frei herein (siehe EffectChain)
     EffectChain effects;
-    juce::SpinLock effectsLock;
-    EffectParameters pendingEffects;
-    std::atomic<bool> effectsChanged { true };
     std::vector<float> effectsLeft, effectsRight;
 
     std::atomic<AudioInsert*> insert { nullptr };

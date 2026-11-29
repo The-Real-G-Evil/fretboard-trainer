@@ -11,8 +11,10 @@ namespace ft
 
 /** Persistente Einstellungen (Phase 1: JUCE PropertiesFile, XML). */
 /** Effektparameter <-> JSON-Objekt (Bridge und Einstellungsdatei); fehlende Werte: Standard. */
-juce::var effectsToVar (const EffectParameters& p);
-EffectParameters effectsFromVar (const juce::var& v, const EffectParameters& fallback = {});
+/** Effektkette als JSON: { chain: [ { id, type, on, params: { name: Wert } } ] }. Beim Lesen werden Werte begrenzt,
+    unbekannte Module verworfen und das alte Format (feste Kette bis 00.00.05) umgesetzt. */
+juce::var effectsToVar (const EffectChainConfig& chain);
+EffectChainConfig effectsFromVar (const juce::var& v);
 
 class Settings
 {
@@ -44,8 +46,8 @@ public:
     NoiseGate::Parameters getNoiseGate() const;
     void setNoiseGate (const NoiseGate::Parameters& p);
 
-    EffectParameters getEffects() const;
-    void setEffects (const EffectParameters& p);
+    EffectChainConfig getEffects() const;
+    void setEffects (const EffectChainConfig& chain);
 
     /** Aktuelles Instrument (Vorlagen-Id der Oberflaeche, z. B. "bass4"). */
     juce::String getInstrumentId() const;

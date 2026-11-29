@@ -56,6 +56,9 @@ Bridge::Bridge (AudioEngine& e, AnalysisWorker& a, Settings& s, PluginRack& p)
 {
     startTimer (1500); // Geraeteliste beobachten (BridgeDevices.cpp)
 
+    // MIDI-Eingang zur Steuerung wie zuletzt gewaehlt (fehlt das Geraet, bleibt die Wahl gespeichert)
+    openMidiInput (settings.getUiSettings().getProperty ("midi.input", {}).toString());
+
     try
     {
         const auto file = s.getDataDirectory().getChildFile ("stats.sqlite");
@@ -161,6 +164,117 @@ juce::File Bridge::defaultModuleDirectory()
 {
     return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
         .getChildFile ("Fretboard Trainer").getChildFile ("Module");
+}
+
+/** MIDI-Thread -> Message-Thread: Regler (CC), Note an und Programmwechsel als Event "midiIn". */
+class Bridge::MidiListener : public juce::MidiInputCallback
+{
+public:
+    MidiListener (std::weak_ptr<bool> alive, std::function<void (juce::var)> post)
+        : bridgeAlive (std::move (alive)), emit (std::move (post)) {}
+
+    void handleIncomingMidiMessage (juce::MidiInput*, const juce::MidiMessage& m) override
+    {
+        const char* type = m.isController() ? "cc" : m.isNoteOn() ? "note" : m.isProgramChange() ? "pc" : nullptr;
+        if (type == nullptr)
+            return;
+        const auto number = m.isController() ? m.getControllerNumber() : m.isNoteOn() ? m.getNoteNumber() : m.getProgramChangeNumber();
+        const auto value = m.isController() ? m.getControllerValue() : m.isNoteOn() ? m.getVelocity() : 127;
+        const auto channel = m.getChannel();
+        juce::MessageManager::callAsync ([alive = bridgeAlive, post = emit, type, number, value, channel]
+        {
+            if (alive.lock() == nullptr)
+                return; // Bridge inzwischen weg
+            auto* o = new juce::DynamicObject();
+            o->setProperty ("type", type);
+            o->setProperty ("channel", channel);
+            o->setProperty ("number", number);
+            o->setProperty ("value", value);
+            post (juce::var (o));
+        });
+    }
+
+private:
+    std::weak_ptr<bool> bridgeAlive;
+    std::function<void (juce::var)> emit;
+};
+
+Bridge::~Bridge()
+{
+    if (midiInput != nullptr)
+        midiInput->stop();
+    midiInput = nullptr;
+}
+
+juce::var Bridge::describeMidiInputs() const
+{
+    juce::Array<juce::var> devices;
+    for (const auto& d : juce::MidiInput::getAvailableDevices())
+    {
+        auto* o = new juce::DynamicObject();
+        o->setProperty ("id", d.identifier);
+        o->setProperty ("name", d.name);
+        devices.add (juce::var (o));
+    }
+    auto* r = new juce::DynamicObject();
+    r->setProperty ("devices", devices);
+    r->setProperty ("current", midiInput != nullptr ? midiInput->getIdentifier() : juce::String());
+    return juce::var (r);
+}
+
+juce::String Bridge::openMidiInput (const juce::String& id)
+{
+    if (midiInput != nullptr)
+        midiInput->stop();
+    midiInput = nullptr;
+    if (id.isEmpty())
+        return {};
+
+    if (midiListener == nullptr)
+        midiListener = std::make_unique<MidiListener> (lifetime, [this] (juce::var v) { if (emitEvent) emitEvent ("midiIn", v); });
+    midiInput = juce::MidiInput::openDevice (id, midiListener.get());
+    if (midiInput == nullptr)
+        return juce::String (juce::CharPointer_UTF8 ("MIDI-Eingang l\xc3\xa4sst sich nicht \xc3\xb6" "ffnen (von einem anderen Programm belegt?)"));
+    midiInput->start();
+    return {};
+}
+
+juce::File Bridge::effectDeviceDirectory()
+{
+    return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
+        .getChildFile ("Fretboard Trainer").getChildFile ("Effektgeraete");
+}
+
+juce::var Bridge::describeEffectDevices()
+{
+    // Eigene Effektgeraete: je Geraet eine JSON-Datei im Ordner (wird angelegt); begrenzt gegen riesige Ordner/Dateien
+    constexpr int maxFiles = 200;
+    constexpr juce::int64 maxBytes = 64 * 1024;
+    const auto dir = effectDeviceDirectory();
+    dir.createDirectory();
+    auto files = dir.findChildFiles (juce::File::findFiles, false, "*.json");
+    files.sort();
+
+    juce::Array<juce::var> devices;
+    for (const auto& file : files)
+    {
+        if (devices.size() >= maxFiles)
+            break;
+        auto* d = new juce::DynamicObject();
+        d->setProperty ("file", file.getFileName());
+        if (file.getSize() > maxBytes)
+            d->setProperty ("error", juce::String (juce::CharPointer_UTF8 ("Datei zu gro\xc3\x9f (h\xc3\xb6" "chstens 64 KB)")));
+        else if (const auto manifest = juce::JSON::parse (file.loadFileAsString()); manifest.isObject())
+            d->setProperty ("manifest", manifest);
+        else
+            d->setProperty ("error", juce::String (juce::CharPointer_UTF8 ("kein g\xc3\xbcltiges JSON-Objekt")));
+        devices.add (juce::var (d));
+    }
+
+    auto* r = new juce::DynamicObject();
+    r->setProperty ("folder", dir.getFullPathName());
+    r->setProperty ("devices", devices);
+    return juce::var (r);
 }
 
 juce::var Bridge::describeModules()
@@ -637,13 +751,56 @@ juce::WebBrowserComponent::Options Bridge::registerFunctions (juce::WebBrowserCo
             plugins.openEditor (static_cast<int> (arg (args, 0)));
             done (describePlugins());
         })
+        .withNativeFunction ("setEffectParam", [this] (const juce::Array<juce::var>& args, Completion done)
+        {
+            // Schneller Weg fuer MIDI-Regler und Joystick: nur ein Wert, ohne die Kette neu zu bauen
+            const auto id = arg (args, 0).toString().toStdString();
+            const auto key = arg (args, 1).toString();
+            const auto value = static_cast<float> (static_cast<double> (arg (args, 2)));
+            bool ok = false;
+            for (const auto& slot : engine.getEffects())
+                if (slot.id == id)
+                {
+                    const auto& spec = specFor (slot.type);
+                    for (int i = 0; i < spec.numParams; ++i)
+                        if (key == spec.params[static_cast<size_t> (i)].name && std::isfinite (value))
+                            ok = engine.setEffectParam (id, i, value);
+                }
+            if (ok)
+                settings.setEffects (engine.getEffects()); // gesammelt gespeichert (Settings: 500 ms)
+            done (ok);
+        })
+        .withNativeFunction ("setEffectOn", [this] (const juce::Array<juce::var>& args, Completion done)
+        {
+            const auto ok = engine.setEffectOn (arg (args, 0).toString().toStdString(), static_cast<bool> (arg (args, 1)));
+            if (ok)
+                settings.setEffects (engine.getEffects());
+            done (ok);
+        })
+        .withNativeFunction ("getMidiInputs", [this] (const juce::Array<juce::var>&, Completion done)
+        {
+            done (describeMidiInputs());
+        })
+        .withNativeFunction ("setMidiInput", [this] (const juce::Array<juce::var>& args, Completion done)
+        {
+            const auto id = arg (args, 0).toString();
+            settings.setUiSetting ("midi.input", id);
+            const auto error = openMidiInput (id);
+            auto result = describeMidiInputs();
+            result.getDynamicObject()->setProperty ("error", error);
+            done (result);
+        })
+        .withNativeFunction ("getEffectDevices", [this] (const juce::Array<juce::var>&, Completion done)
+        {
+            done (describeEffectDevices());
+        })
         .withNativeFunction ("getEffects", [this] (const juce::Array<juce::var>&, Completion done)
         {
             done (effectsToVar (settings.getEffects()));
         })
         .withNativeFunction ("setEffects", [this] (const juce::Array<juce::var>& args, Completion done)
         {
-            const auto p = effectsFromVar (arg (args, 0), settings.getEffects());
+            const auto p = effectsFromVar (arg (args, 0));
             engine.setEffects (p);
             settings.setEffects (p);
             done (effectsToVar (p));

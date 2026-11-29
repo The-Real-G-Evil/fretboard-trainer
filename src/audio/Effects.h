@@ -1,6 +1,12 @@
 #pragma once
 
 #include <array>
+#include <atomic>
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
 #include <vector>
 
 namespace ft
@@ -8,54 +14,58 @@ namespace ft
 
 /** Effektkette fuer das Mithoeren (SPEC Abschnitt 7: Effekte, Phase 9).
 
-    Feste Reihenfolge: Kompressor -> Verzerrung -> Equalizer -> Chorus -> Delay -> Hall.
-    Alle Effekte arbeiten ohne zusaetzliche Latenz. Die Erkennung bekommt weiterhin das trockene
-    Eingangssignal; die Kette veraendert nur, was man hoert.
+    Die Kette ist eine frei zusammenstellbare Folge von Modulen (Kompressor, Overdrive, Distortion, Fuzz,
+    Equalizer, Chorus, Delay, Hall, Phaser, Flanger, Octaver, Wah-Wah, Feedback); jedes Modul kann mehrfach vorkommen, an- und ausgeschaltet und
+    verschoben werden. Alle Module arbeiten ohne zusaetzliche Latenz und in Stereo (Mono-Eingang wird auf
+    beide Kanaele gelegt). Die Erkennung bekommt weiterhin das trockene Eingangssignal.
 
     Ein-/Ausschalten blendet weich (keine Knackser); Delay und Hall sind als Send aufgebaut, ihre
-    Fahnen klingen nach dem Ausschalten aus. Alles ist echtzeitfaehig: prepare() alloziert,
-    setParameters() und process() nicht. */
+    Fahnen klingen nach dem Ausschalten aus. Echtzeitfaehig: Eine neue Zusammenstellung (setConfig)
+    wird im Message-Thread gebaut und im Audio-Thread nur noch eingehaengt; bleibende Module werden
+    weiterverwendet (Fahnen reissen nicht ab). Reglerwerte gehen ueber atomics an die Module. */
 
-struct EffectParameters
+enum class EffectType { compressor, overdrive, distortion, fuzz, eq, chorus, delay, reverb, phaser, flanger, octaver, wah,
+                        feedback, circuit };
+
+constexpr int maxEffectParams = 13; // Pedalschaltungen: 12 Potis und Pegel; die anderen Module nutzen hoechstens 5
+constexpr int maxEffectSlots = 16;
+
+struct EffectParamSpec
 {
-    bool  compressorOn = false;
-    float compThresholdDb = -24.0f; ///< -60 .. 0
-    float compRatio = 4.0f;         ///< 1 .. 20
-    float compAttackMs = 5.0f;      ///< 0,1 .. 100
-    float compReleaseMs = 150.0f;   ///< 10 .. 1000
-    float compMakeupDb = 6.0f;      ///< 0 .. 24
-
-    bool  driveOn = false;
-    int   driveMode = 0;            ///< 0 Overdrive (weich), 1 Distortion (asymmetrisch), 2 Fuzz (hart)
-    float driveDb = 18.0f;          ///< 0 .. 40
-    float driveTone = 0.5f;         ///< 0 dunkel .. 1 hell
-    float driveLevelDb = -6.0f;     ///< -24 .. +6
-    float driveBlend = 0.0f;        ///< Anteil des unverzerrten Signals (Bass: Tiefen erhalten), 0 .. 1
-
-    bool  eqOn = false;
-    float eqBassDb = 0.0f;          ///< -12 .. +12, Kuhschwanz 100 Hz
-    float eqMidDb = 0.0f;           ///< -12 .. +12, Glocke
-    float eqMidHz = 800.0f;         ///< 200 .. 4000
-    float eqTrebleDb = 0.0f;        ///< -12 .. +12, Kuhschwanz 3 kHz
-
-    bool  chorusOn = false;
-    float chorusRateHz = 0.8f;      ///< 0,1 .. 5
-    float chorusDepthMs = 3.0f;     ///< 0 .. 10
-    float chorusMix = 0.5f;         ///< 0 .. 1
-
-    bool  delayOn = false;
-    float delayMs = 350.0f;         ///< 20 .. 2000
-    float delayFeedback = 0.35f;    ///< 0 .. 0,95
-    float delayMix = 0.3f;          ///< 0 .. 1
-
-    bool  reverbOn = false;
-    float reverbSize = 0.6f;        ///< 0 .. 1
-    float reverbDamping = 0.4f;     ///< 0 .. 1
-    float reverbMix = 0.25f;        ///< 0 .. 1
-
-    /** Werte in die erlaubten Bereiche bringen. */
-    EffectParameters clamped() const;
+    const char* name;   ///< Schluessel im JSON (z. B. "gainDb")
+    float min, max, def;
 };
+
+struct EffectTypeSpec
+{
+    EffectType type;
+    const char* id;     ///< Schluessel im JSON (z. B. "overdrive")
+    int numParams;
+    std::array<EffectParamSpec, maxEffectParams> params;
+};
+
+/** Alle Modultypen mit ihren Reglern (Bereiche und Startwerte). */
+const std::vector<EffectTypeSpec>& effectTypes();
+const EffectTypeSpec& specFor (EffectType type);
+std::optional<EffectType> effectTypeFromId (std::string_view id);
+
+/** Ein Modul in der Kette. */
+struct EffectSlot
+{
+    std::string id;     ///< eindeutig in der Kette (bleibt beim Verschieben gleich)
+    std::string device; ///< Effektgeraet, aus dem das Modul stammt (Name, Regler; nur fuer die Oberflaeche), leer = Grundmodul
+    std::string circuit; ///< nur Typ circuit: Kennung der Pedalschaltung (CircuitLibrary), Regler p1..p12 = Potis
+    EffectType type = EffectType::compressor;
+    bool on = false;
+    std::array<float, maxEffectParams> values {};
+
+    /** Startwerte des Typs. */
+    static EffectSlot withDefaults (EffectType type, std::string id);
+    /** Werte in die erlaubten Bereiche bringen. */
+    EffectSlot clamped() const;
+};
+
+using EffectChainConfig = std::vector<EffectSlot>;
 
 /** Biquad (Direktform II transponiert), Koeffizienten nach R. Bristow-Johnson. */
 struct Biquad
@@ -89,59 +99,89 @@ struct Smoothed
     float next() noexcept { return current += (target - current) * coeff; }
 };
 
+/** Ein Effektmodul. Reglerwerte kommen ueber setTarget (beliebiger Thread) und werden im Audio-Thread
+    am Blockanfang uebernommen. */
+class EffectUnit
+{
+public:
+    explicit EffectUnit (EffectType t) : type (t) {}
+    virtual ~EffectUnit() = default;
+
+    /** Alloziert; nicht im Audio-Thread. */
+    void prepare (double sampleRate, int maxBlockSize);
+    void setTarget (bool on, const std::array<float, maxEffectParams>& values) noexcept;
+    /** Stereo, an Ort und Stelle. n <= maxBlockSize. */
+    void process (float* left, float* right, int n) noexcept;
+
+    const EffectType type;
+
+protected:
+    /** Puffer anlegen (sr steht fest). */
+    virtual void onPrepare() = 0;
+    /** Neue Reglerwerte (bereits begrenzt). Echtzeitfaehig. */
+    virtual void onParameters (const std::array<float, maxEffectParams>& v) noexcept = 0;
+    /** Nasses Signal an Ort und Stelle (Ueberblendung uebernimmt die Basisklasse). */
+    virtual void render (float* left, float* right, int n) noexcept = 0;
+    /** Send-Effekte (Delay, Hall): bekommen die Ein/Aus-Huellkurve als Send-Pegel und mischen selbst. */
+    virtual bool isSend() const noexcept { return false; }
+    virtual void renderSend (float*, float*, const float*, int) noexcept {}
+
+    double sr = 48000.0;
+
+private:
+    void applyPending() noexcept;
+
+    std::array<std::atomic<float>, maxEffectParams> pendingValues {};
+    std::atomic<bool> pendingOn { false };
+    std::atomic<std::uint32_t> version { 1 };
+    std::uint32_t seen = 0;
+    bool prepared = false;
+    Smoothed onAmount;
+    std::vector<float> env, dryL, dryR;
+};
+
+/** Neues Modul des Typs (nicht vorbereitet); circuit: Pedalschaltung fuer den Typ circuit. */
+std::unique_ptr<EffectUnit> createEffectUnit (EffectType type, const std::string& circuit = {});
+
 class EffectChain
 {
 public:
-    void prepare (double sampleRate);
-    void reset() noexcept;
+    EffectChain();
+    ~EffectChain();
 
-    /** Echtzeitfaehig (berechnet nur Koeffizienten). */
-    void setParameters (const EffectParameters& p) noexcept;
-    const EffectParameters& getParameters() const noexcept { return params; }
+    /** Message-Thread, Audio steht (z. B. beim Start des Geraets). */
+    void prepare (double sampleRate, int maxBlockSize);
 
-    /** Mono-Eingang -> Stereo-Ausgang (left/right duerfen nicht in aliasen). */
+    /** Message-Thread: neue Zusammenstellung. Bleibende Module (gleiche id und gleicher Typ) behalten ihren
+        Zustand; neue werden hier angelegt und vorbereitet. */
+    void setConfig (const EffectChainConfig& config);
+    const EffectChainConfig& getConfig() const noexcept { return config; }
+
+    /** Message-Thread: einen Reglerwert (index laut specFor) bzw. An/Aus eines Moduls setzen, ohne die
+        Zusammenstellung neu zu bauen (schnell genug fuer MIDI-Regler und Joystick). false = kein solches Modul. */
+    bool setParam (const std::string& id, int index, float value);
+    bool setOn (const std::string& id, bool on);
+
+    /** Audio-Thread: Mono-Eingang -> Stereo-Ausgang (left/right duerfen nicht mit in ueberlappen). */
     void process (const float* in, float* left, float* right, int n) noexcept;
 
 private:
-    float compress (float x) noexcept;
-    float drive (float x) noexcept;
-    float equalise (float x) noexcept;
+    struct Snapshot
+    {
+        std::vector<std::shared_ptr<EffectUnit>> owned;
+        std::vector<EffectUnit*> units;
+    };
 
+    void retireSnapshots();
+
+    EffectChainConfig config;
+    std::vector<std::pair<std::string, std::shared_ptr<EffectUnit>>> unitsById; ///< aktuelle Module (Message-Thread)
+    std::vector<std::shared_ptr<Snapshot>> snapshots;                           ///< noch nicht freigegeben
+    std::atomic<Snapshot*> pending { nullptr };    ///< naechste Zusammenstellung fuer den Audio-Thread
+    std::atomic<Snapshot*> inUse { nullptr };      ///< die der Audio-Thread gerade benutzt
+    Snapshot* active = nullptr;                    ///< nur Audio-Thread
     double sr = 48000.0;
-    EffectParameters params;
-
-    // Ein/Aus weich
-    Smoothed compOn, driveOnS, eqOn, chorusOn, delaySend, reverbSend;
-
-    // Kompressor
-    float compEnvDb = 0.0f, compAttack = 0.0f, compRelease = 0.0f, compMakeup = 1.0f;
-
-    // Verzerrung
-    Biquad drivePre, driveTone;
-    float driveGain = 1.0f, driveLevel = 1.0f;
-
-    // Equalizer
-    Biquad eqBass, eqMid, eqTreble;
-
-    // Chorus
-    std::vector<float> chorusBuf;
-    int chorusPos = 0;
-    double chorusPhase = 0.0;
-    Smoothed chorusMix;
-
-    // Delay (je Kanal eine Leitung)
-    std::array<std::vector<float>, 2> delayBuf;
-    int delayPos = 0;
-    Smoothed delaySamples, delayFeedback, delayMix;
-    std::array<float, 2> delayDamp { 0.0f, 0.0f };
-
-    // Hall (Freeverb: 8 Kammfilter + 4 Allpaesse je Kanal)
-    struct Comb { std::vector<float> buf; int pos = 0; float store = 0.0f; };
-    struct Allpass { std::vector<float> buf; int pos = 0; };
-    std::array<std::array<Comb, 8>, 2> combs;
-    std::array<std::array<Allpass, 4>, 2> allpasses;
-    float roomFeedback = 0.84f, roomDamp = 0.2f;
-    Smoothed reverbMix;
+    int maxBlock = 2048;
 };
 
 } // namespace ft

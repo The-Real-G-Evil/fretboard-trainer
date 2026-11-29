@@ -17,6 +17,7 @@ import { tunedInstrument } from "./music/tunings";
 import { PracticePage } from "./practice/PracticePage";
 import { StatsPage } from "./stats/StatsPage";
 import { EffectsPage } from "./effects/EffectsPage";
+import { ControllerHost } from "./effects/ControllerHost";
 import { CoursesPage } from "./courses/CoursesPage";
 import { ExerciseGuidePage } from "./courses/ExerciseGuidePage";
 import { allExercises, courseSongSettings, exerciseFile, readModule, type ActiveExercise, type CourseModule, type ModuleExercise } from "./courses/modules";
@@ -223,6 +224,7 @@ export function App() {
       <main className="layout">
         <UpdateBanner />
         <DeviceBanner onOpenCalibration={openCalibration} />
+        <ControllerHost ui={ui} />
         {page === "settings" && (
           <section className="card meter-card">
             <h2>{t("Pegel")}</h2>
@@ -298,7 +300,7 @@ export function App() {
         {page === "stats" && <StatsPage instrument={tuned} clef={practice.clef} />}
 
         {page === "effects" && (
-          <EffectsPage ui={ui} onUiChange={setUi} monitoring={settings.monitoring}
+          <EffectsPage ui={ui} onUiChange={setUi} monitoring={settings.monitoring} instrument={tuned}
                        onMonitoringChange={(monitoring) => {
                          update({ monitoring });
                          api.setMonitoring(monitoring.on, monitoring.volumeDb);

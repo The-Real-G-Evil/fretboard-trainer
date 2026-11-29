@@ -493,16 +493,75 @@ button.danger { background: var(--error); border-color: var(--error); color: #ff
 .fx-head label { display: flex; align-items: center; gap: 8px; }
 .fx-save { display: inline-flex; gap: 6px; }
 .fx-note { flex-basis: 100%; margin: 0; }
-.fx-chain { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-.fx-unit { display: flex; flex-direction: column; gap: 8px; opacity: 0.75; transition: opacity 120ms, border-color 120ms; }
-.fx-unit.on { opacity: 1; border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-.fx-unit .hint { margin: 0; font-size: 12px; }
-.fx-switch { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
-.fx-led { width: 10px; height: 10px; border-radius: 50%; background: var(--closed); }
+/* Steuerung: MIDI, Joystick, Tasten */
+.fx-controls h2 { margin: 0 0 6px; }
+.fx-controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0; }
+.fx-controls-row label { display: flex; align-items: center; gap: 8px; }
+.fx-controls-row select { max-width: 360px; }
+.fx-bindings { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 4px; }
+.fx-bindings li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 10px;
+  border: 1px solid var(--border); border-radius: 6px; }
+.fx-bindings li.stale { opacity: 0.6; }
+.fx-bindings li.stale .fx-binding-target { color: var(--error); }
+.fx-binding-src { font-weight: 600; min-width: 14ch; }
+.fx-binding-target { flex: 1; }
+.fx-bindings .check { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+.fx-learn { color: var(--accent); }
+.fx-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 50; padding: 8px 18px;
+  border-radius: 8px; background: var(--surface); border: 1px solid var(--accent); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4); }
+/* Signalweg: Instrument -> Module -> Lautsprecher als Schlangenlinie */
+.fx-board { position: relative; padding: 16px 12px 20px; } /* nicht abschneiden: die Effektliste ragt über den Rand */
+.fx-line { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; }
+.fx-line path { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; opacity: 0.85; }
+.fx-path { position: relative; z-index: 1; display: grid; column-gap: 14px; row-gap: 26px; justify-content: center; align-items: start; }
+.fx-cell { min-width: 0; }
+.fx-cell.drop .fx-unit { outline: 2px dashed var(--accent); outline-offset: 3px; }
+.fx-source, .fx-sink, .fx-add { justify-self: center; }
+.fx-endpoint, .fx-add { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.fx-endpoint-icon { display: grid; place-items: center; height: 44px; padding: 0 8px; border-radius: 10px; background: var(--surface); border: 2px solid var(--accent); }
+.fx-ico-body { fill: var(--surface-2); stroke: var(--accent); stroke-width: 2; }
+.fx-ico-hole { fill: var(--bg, #111318); stroke: var(--accent); stroke-width: 1.5; }
+.fx-ico-neck { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+.fx-ico-head { fill: var(--accent); }
+.fx-add { position: relative; }
+.fx-add-button { width: 44px; height: 44px; border-radius: 50%; font-size: 24px; line-height: 1; padding: 0; border: 2px solid var(--accent); background: var(--surface); }
+.fx-library { position: absolute; top: 54px; left: 50%; transform: translateX(-50%); z-index: 5; list-style: none; margin: 0; padding: 6px;
+  width: 280px; max-height: 60vh; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+.fx-library.up { top: auto; bottom: 54px; }
+.fx-library { width: 320px; }
+.fx-library-group { padding: 8px 8px 2px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
+.fx-library-foot { border-top: 1px solid var(--border); margin-top: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.fx-library-foot ul { margin: 4px 0 0; padding-left: 1.2em; font-size: 12px; }
+.fx-library-actions { display: flex; gap: 6px; }
+.fx-library-actions button { width: auto; padding: 3px 10px; border: 1px solid var(--border); background: var(--surface-2); }
+.fx-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.fx-unit.device { border-top-width: 4px; }
+.fx-model { font-size: 11px; color: var(--text-dim); margin-top: -4px; }
+.fx-library button { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border: none; background: none; }
+.fx-library button:hover, .fx-library button:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+/* Übersicht: Kategorie mit Anzahl und Pfeil; in der Kategorie: Titel und „Zurück“ oben und unten */
+.fx-library button.fx-library-category { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; }
+.fx-library-category .fx-library-chevron { grid-column: 2; grid-row: 1 / span 2; font-size: 18px; color: var(--text-dim); }
+.fx-library-title { padding: 6px 8px 0; font-weight: 600; font-size: 15px; }
+.fx-library-back button { flex-direction: row; color: var(--accent); font-weight: 600; }
+.fx-library-back.top { border-bottom: 1px solid var(--border); margin-bottom: 2px; padding-bottom: 2px; }
+.fx-library-back.bottom { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 2px; }
+.fx-unit { display: flex; flex-direction: column; gap: 8px; width: 100%; box-sizing: border-box; padding: 8px 12px 12px; transition: border-color 120ms; }
+.fx-unit.on { border-color: color-mix(in srgb, var(--accent) 70%, transparent); }
+.fx-unit:not(.on) > label { opacity: 0.6; } /* Karte bleibt deckend, damit die Linie nicht durchscheint */
+.fx-unit header { display: flex; align-items: center; gap: 6px; min-height: 28px; }
+.fx-grip { cursor: grab; user-select: none; color: var(--text-dim); font-size: 16px; padding: 0 2px; }
+.fx-grip:active { cursor: grabbing; }
+.fx-tools { margin-left: auto; display: inline-flex; gap: 2px; }
+.fx-tools button { padding: 1px 6px; font-size: 12px; }
+.fx-switch { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-led { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--closed); }
 .fx-switch.on .fx-led { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
-.fx-knob { display: grid; grid-template-columns: 7.5em 1fr 6.5em; align-items: center; gap: 8px; font-size: 13px; }
-.fx-knob input { width: 100%; }
-.fx-value { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-dim); }
+/* Regler: Beschriftung und Wert in einer Zeile, der Schieber darunter in voller Breite (verschwindet bei keinem Zoom) */
+.fx-knob { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.fx-knob-head { display: flex; justify-content: space-between; gap: 8px; }
+.fx-knob input { width: 100%; min-width: 0; margin: 0; }
+.fx-value { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-dim); white-space: nowrap; }
 .plugin-panel .hint { margin: 0; }
 .plugin-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
 .plugin-add select { min-width: 260px; }

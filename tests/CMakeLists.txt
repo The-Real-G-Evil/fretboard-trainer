@@ -25,6 +25,7 @@ add_executable(ft_tests
     ChordTests.cpp
     NoteAlignmentTests.cpp
     EffectsTests.cpp
+    CircuitTests.cpp
     CalibrationTests.cpp
     SongPlayerTests.cpp
     WavFileTests.cpp
