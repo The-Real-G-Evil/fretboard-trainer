@@ -235,7 +235,11 @@ TEST_CASE ("Schaltung: Rechenzeit", "[circuit]")
         const auto ms = std::chrono::duration<double, std::milli> (std::chrono::steady_clock::now() - t0).count();
         WARN (std::string (id) << ": 1 s Audio in " << ms << " ms (" << ms / 10.0 << " % eines Kerns)");
         CHECK (std::isfinite (sink));
-        CHECK (ms < 300.0);
+        // Zeitgrenze nur auf echten Rechnern: Geteilte CI-Maschinen (GitHub setzt CI) schwanken mit der Auslastung
+        if (std::getenv ("CI") == nullptr)
+            CHECK (ms < 300.0);
+        else if (ms >= 300.0)
+            WARN (std::string (id) << ": langsamer als 300 ms (CI-Maschine, nicht geprueft)");
     }
 }
 
